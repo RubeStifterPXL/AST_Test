@@ -227,8 +227,23 @@ public class CatalogSteps {
                 .map(String::trim).filter(s -> !s.isEmpty())
                 .map(n -> context.course(n).slug()).toList();
         List<String> groupSlugs = context.group(label).stream().map(TestCourse::slug).toList();
-        List<String> shownOfGroup = catalog.collectAllSlugs().stream().filter(groupSlugs::contains).toList();
-        assertThat(shownOfGroup).containsExactlyInAnyOrderElementsOf(expected);
+        catalog.waitUntilIdle();
+        if (!catalog.isEmptyStateShown() && !catalog.errorShown()) {
+            assertThat(catalog.resultCount())
+                    .as("lijst gefilterd op het label (teller: " + catalog.resultCountText() + ")")
+                    .isLessThanOrEqualTo(40);
+        }
+        // De lijst kan na Apply/Reset nog even herladen: opnieuw verzamelen tot het klopt of de tijd op is.
+        List<String>[] shown = new List[]{List.of()};
+        try {
+            Waits.until("cursussen met label " + label + " = " + names, () -> {
+                shown[0] = catalog.collectAllSlugs().stream().filter(groupSlugs::contains).toList();
+                return shown[0].size() == expected.size() && shown[0].containsAll(expected);
+            });
+        } catch (org.openqa.selenium.TimeoutException e) {
+            // valt door naar de duidelijke AssertJ-melding hieronder
+        }
+        assertThat(shown[0]).containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Dan("zie ik in de catalogus de foutmelding {string}")

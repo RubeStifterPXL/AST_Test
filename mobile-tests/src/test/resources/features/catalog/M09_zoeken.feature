@@ -11,7 +11,7 @@ Functionaliteit: M9 - Zoeken op tekst
   Scenario: Zoeken met de knop toont enkel de overeenkomende cursus
     Gegeven ik bekijk de catalogus als gast
     Als ik in de catalogus zoek op het label "Zoek Kiwi"
-    Dan toont de catalogus "1 courses"
+    Dan toont de catalogus "1 course"
     En staat "de Kiwi-cursus" in de lijst
     En staat "de Mango-cursus" niet in de lijst
 

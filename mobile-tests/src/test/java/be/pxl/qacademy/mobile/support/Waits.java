@@ -46,7 +46,9 @@ public final class Waits {
                 .withTimeout(timeout)
                 .pollingEvery(Duration.ofMillis(250))
                 .ignoring(NoSuchElementException.class)
-                .ignoring(StaleElementReferenceException.class);
+                .ignoring(StaleElementReferenceException.class)
+                // UiAutomator2 meldt soms tijdelijk geen toegang tot de UI-boom (app start of animeert)
+                .ignoring(org.openqa.selenium.WebDriverException.class);
     }
 
     public static WebElement visible(By locator) {

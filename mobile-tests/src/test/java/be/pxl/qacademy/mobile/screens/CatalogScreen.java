@@ -35,6 +35,8 @@ public class CatalogScreen extends BaseScreen {
     private static final By LOAD_MORE = id("catalog-load-more");
     private static final By END_OF_LIST = Waits.text("End of list");
     private static final By GUEST_LOGIN = id("guest-login");
+    /** Testlijsten zijn klein (eigen data); meer pagina's betekent dat er niet gefilterd werd. */
+    private static final int MAX_PAGES = 8;
     private static final By COURSE_TITLES = By.xpath("//*[starts-with(@resource-id,'course-title-')]");
 
     public static By card(String slug) {
@@ -65,6 +67,8 @@ public class CatalogScreen extends BaseScreen {
 
     /** Zoeken met de Enter/zoektoets van het toetsenbord in plaats van de knop. */
     public void searchWithKeyboard(String text) {
+        // Eerst tikken: de IME-actie gaat naar het veld met de focus (sendKeys alleen geeft geen focus).
+        Waits.click(SEARCH);
         Waits.type(SEARCH, text);
         Device.pressEnter();
     }
@@ -220,50 +224,63 @@ public class CatalogScreen extends BaseScreen {
      * "End of list" en geeft alle verschillende slugs in volgorde van verschijnen terug.
      */
     public List<String> collectAllSlugs() {
-        Set<String> slugs = new LinkedHashSet<>(slugsOnScreen());
-        for (int guard = 0; guard < 300 && !Waits.isPresent(END_OF_LIST); guard++) {
-            if (Waits.isPresent(LOAD_MORE)) {
-                loadMore();
-            } else if (!Gestures.scrollOnce(LIST, "down", 0.6)) {
-                break;
-            }
-            slugs.addAll(slugsOnScreen());
-        }
-        slugs.addAll(slugsOnScreen());
-        return new ArrayList<>(slugs);
+        return collect(true);
     }
 
     /**
-     * Alle cursussen die nu geladen zijn (zonder Load more te gebruiken): van boven naar onder
-     * scrollen en de slugs verzamelen. Een slug die twee keer voorkomt, staat twee keer in de lijst.
+     * Alle cursussen die nu geladen zijn (zonder Load more te gebruiken), van boven naar onder.
+     * Komt dezelfde kaart twee keer op één scherm voor (dubbel geladen), dan staat ze twee keer
+     * in het resultaat, zodat een test dubbels kan vaststellen.
      */
     public List<String> collectSlugsWithoutLoadMore() {
+        return collect(false);
+    }
+
+    /**
+     * Scrolt (gebaar) van boven naar onder en verzamelt de slugs. Stopt bij "End of list", bij
+     * een Load more-knop (als {@code useLoadMore} false is) of als twee scrollbewegingen niets
+     * nieuws opleveren. De terugkeerwaarde van scrollGesture is bij Compose-lijsten niet
+     * betrouwbaar, daarom kijken we naar de inhoud.
+     */
+    private List<String> collect(boolean useLoadMore) {
         Gestures.scrollToTop(LIST);
-        List<String> result = new ArrayList<>();
-        List<String> previousScreen = List.of();
-        for (int guard = 0; guard < 60; guard++) {
+        Set<String> seen = new LinkedHashSet<>();
+        List<String> duplicates = new ArrayList<>();
+        int unchanged = 0;
+        int pages = 1;
+        for (int guard = 0; guard < 120 && unchanged < 2; guard++) {
             List<String> onScreen = slugsOnScreen();
-            // overlap met het vorige scherm niet dubbel tellen
-            int overlap = overlap(previousScreen, onScreen);
-            result.addAll(onScreen.subList(overlap, onScreen.size()));
-            previousScreen = onScreen;
-            if (!Gestures.scrollOnce(LIST, "down", 0.6)) {
-                List<String> last = slugsOnScreen();
-                result.addAll(last.subList(overlap(previousScreen, last), last.size()));
+            Set<String> unique = new LinkedHashSet<>(onScreen);
+            if (unique.size() < onScreen.size()) {
+                duplicates.addAll(onScreen.stream().filter(s -> onScreen.indexOf(s) != onScreen.lastIndexOf(s)).distinct().toList());
+            }
+            boolean grew = seen.addAll(unique);
+            if (Waits.isPresent(END_OF_LIST)) {
                 break;
             }
+            if (Waits.isPresent(LOAD_MORE)) {
+                if (!useLoadMore) {
+                    break;
+                }
+                if (pages >= MAX_PAGES) {
+                    break;
+                }
+                loadMore();
+                pages++;
+                unchanged = 0;
+                continue;
+            }
+            Gestures.scrollOnce(LIST, "down", 0.6);
+            unchanged = grew ? 0 : unchanged + 1;
         }
+        List<String> result = new ArrayList<>(seen);
+        result.addAll(duplicates);
         return result;
     }
 
-    /** Lengte van het langste einde van {@code previous} dat ook het begin van {@code current} is. */
-    private static int overlap(List<String> previous, List<String> current) {
-        for (int len = Math.min(previous.size(), current.size()); len > 0; len--) {
-            if (previous.subList(previous.size() - len, previous.size()).equals(current.subList(0, len))) {
-                return len;
-            }
-        }
-        return 0;
+    /** Wacht tot de lijst klaar is met laden (geen lader meer). */
+    public void waitUntilIdle() {
+        Waits.waiting(Duration.ofSeconds(20)).until(d -> !Waits.isPresent(LOADING));
     }
 
     /** Scrolt naar de Load more-knop (scroll-gebaar) en tikt erop. */

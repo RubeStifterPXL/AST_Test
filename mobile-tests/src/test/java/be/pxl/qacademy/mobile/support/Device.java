@@ -49,10 +49,9 @@ public final class Device {
         return out == null ? "" : out.toString();
     }
 
-    /** Enter/zoektoets van het toetsenbord. */
+    /** Zoek-/Enter-actie van het toetsenbord (IME-actie, zoals een gebruiker op de toets tikt). */
     public static void pressEnter() {
-        DriverManager.driver().pressKey(new io.appium.java_client.android.nativekey.KeyEvent(
-                io.appium.java_client.android.nativekey.AndroidKey.ENTER));
+        DriverManager.driver().executeScript("mobile: performEditorAction", Map.of("action", "search"));
     }
 
     public static void hideKeyboard() {

@@ -50,12 +50,14 @@ Functionaliteit: M10 - Filteren
     En ik de maximumprijs "60" invul en toepas
     Dan staan exact deze cursussen met het label "Filter" in de lijst: gratis, goedkoop, volwassen
 
-  Scenario: Reset wist alle filters en de zoektekst blijft de lijst bepalen
+  Scenario: Reset wist alle filters; daarna zijn alle cursussen weer zichtbaar
     Gegeven ik zoek in de catalogus als gast op het label "Filter"
-    En ik de filter "Free courses only" aanzet en toepas
+    En ik de filter "Free courses only" aanzet
+    En ik de leeftijd "17" invul en toepas
     Als ik de filters reset
     Dan staan alle filtervelden leeg en uit
-    En staan exact deze cursussen met het label "Filter" in de lijst: gratis, goedkoop, duur, volwassen, voorbij
+    Als ik in de catalogus zoek op het label "Filter"
+    Dan staan exact deze cursussen met het label "Filter" in de lijst: gratis, goedkoop, duur, volwassen, voorbij
 
   Abstract Scenario: Ongeldige waarde toont de foutmelding van de server en de app crasht niet (<veld> = <waarde>)
     Gegeven ik bekijk de catalogus als gast

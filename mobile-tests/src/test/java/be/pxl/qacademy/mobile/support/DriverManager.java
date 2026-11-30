@@ -55,6 +55,8 @@ public final class DriverManager {
         try {
             AndroidDriver created = new AndroidDriver(URI.create(Config.appiumUrl()).toURL(), options);
             created.manage().timeouts().implicitlyWait(Duration.ZERO);
+            // Compose-animaties (laders) houden de UI-thread bezig: niet wachten op "idle".
+            created.setSetting(io.appium.java_client.Setting.WAIT_FOR_IDLE_TIMEOUT, 100);
             return created;
         } catch (MalformedURLException e) {
             throw new IllegalStateException("Ongeldige APPIUM_URL: " + Config.appiumUrl(), e);
