@@ -6,7 +6,7 @@
 | User story | M13 – Als gebruiker wil ik begrijpen dat ik offline ben |
 | Scherm | Catalog (`catalog-search`, `catalog-search-button`, `catalog-error`, `offline-banner`) |
 | Rol | Gast (ook als student, zelfde scherm) |
-| Toestel | Pixel 9 emulator (sdk_gphone64_x86_64); CI: Android-emulator `google_apis` x86_64, profiel Pixel 6 (1080x2400) |
+| Toestel | Pixel 9 emulator (sdk_gphone64_x86_64); CI: Android-emulator `google_apis` x86_64, profiel Pixel 6, scherm 720x1600 @ 320 dpi |
 | Android-versie | Android 14 (API 34) |
 | App-versie | 1.0.0 (versionCode 1), `mobile-tests/apk/qacademy-team2.apk` |
 | Server | Team 2 – https://qacademyb.duckdns.org |

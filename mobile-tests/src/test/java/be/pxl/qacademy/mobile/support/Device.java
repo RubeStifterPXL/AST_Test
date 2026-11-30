@@ -63,7 +63,16 @@ public final class Device {
     public static void dismissSystemDialogs() {
         AndroidDriver driver = DriverManager.driver();
         for (int i = 0; i < 3; i++) {
-            var buttons = driver.findElements(org.openqa.selenium.By.id("android:id/aerr_close"));
+            java.util.List<org.openqa.selenium.WebElement> buttons;
+            try {
+                buttons = driver.findElements(org.openqa.selenium.By.id("android:id/aerr_close"));
+            } catch (org.openqa.selenium.WebDriverException e) {
+                // UI-boom onbereikbaar (hangend venster): naar het startscherm en opnieuw kijken
+                System.out.println("[device] UI-boom onbereikbaar, HOME: " + e.getMessage().lines().findFirst().orElse(""));
+                driver.pressKey(new io.appium.java_client.android.nativekey.KeyEvent(
+                        io.appium.java_client.android.nativekey.AndroidKey.HOME));
+                continue;
+            }
             if (buttons.isEmpty()) {
                 return;
             }

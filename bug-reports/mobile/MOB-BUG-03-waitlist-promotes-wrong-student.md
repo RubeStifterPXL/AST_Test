@@ -6,7 +6,7 @@
 | User story | M17 – Als student wil ik weten wat er gebeurt als een cursus vol is (wachtlijst) |
 | Scherm | My courses (`subscriptions-list`, `subscription-status-<slug>`) |
 | Rol | Student (3 accounts per run: `student`, `student 2`, `student 3`) |
-| Toestel | CI: Android-emulator `google_apis` x86_64, profiel Pixel 6 |
+| Toestel | CI: Android-emulator `google_apis` x86_64, profiel Pixel 6, scherm 720x1600 @ 320 dpi |
 | Android-versie | Android 14 (API 34) |
 | App-versie | 1.0.0 (versionCode 1), `mobile-tests/apk/qacademy-team2.apk` |
 | Server | Team 2 – https://qacademyb.duckdns.org |

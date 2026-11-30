@@ -115,9 +115,7 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: |
-            adb shell settings put global hide_error_dialogs 1
-            echo "AVD snapshot aangemaakt"
+          script: echo "AVD snapshot aangemaakt"
 
       - name: Save AVD snapshot
         if: steps.avd-cache.outputs.cache-hit != 'true'
@@ -144,8 +142,12 @@ jobs:
           working-directory: mobile-tests
           script: |
             adb shell getprop ro.build.version.release
-            # Geen ANR-/crashdialogen van systeemapps (bv. Pixel Launcher op een trage runner) over de app
-            adb shell settings put global hide_error_dialogs 1
+            # ANR-dialogen NIET verbergen: de tests sluiten ze ("Close app" stopt het hangende proces),
+            # anders blijft een hangende systeemapp het actieve venster blokkeren.
+            adb shell settings put global hide_error_dialogs 0
+            # Minder pixels renderen met software-GPU (CPU) op de 4-core runner; ±360 dp breed zoals een telefoon.
+            adb shell wm size 720x1600
+            adb shell wm density 320
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
             nohup appium --address 127.0.0.1 --port 4723 --log-level warn --log target/appium.log > /dev/null 2>&1 &
             mkdir -p target && sleep 10

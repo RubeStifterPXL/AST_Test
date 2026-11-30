@@ -131,12 +131,13 @@ Resultaat in CI ([run 46485566288](https://github.com/RubeStifterPXL/AST_Test/ac
 ## Pipeline (`.github/workflows/mobile-tests.yml`)
 
 - Draait op een Ubuntu-runner met KVM en een Android 14-emulator (API 34, `google_apis`, profiel **Pixel 6**,
-  1080x2400). Het standaardprofiel is 320x640: daarop past amper één cursuskaart onder het filterpaneel.
+  scherm teruggezet naar 720x1600 @ 320 dpi). Het standaardprofiel is 320x640: daarop past amper één cursuskaart
+  onder het filterpaneel. De volle 1080x2400 is met software-rendering te zwaar voor de runner.
 - Triggers: een pull request dat `mobile-tests/**` wijzigt, of manueel (`workflow_dispatch`, met keuze van
   Cucumber-tags en server). De repo-variabele `MOBILE_TAGS` kan een PR-run beperken (bv. `@M10 or @M27`).
 - Het AVD wordt na de eerste run in de cache bewaard, ook als de tests falen.
-- Systeemdialogen ("Pixel Launcher isn't responding") worden uitgezet en, als ze toch verschijnen, voor elk
-  scenario gesloten. Op een trage runner liggen ze anders over de app.
+- Systeemdialogen ("Pixel Launcher isn't responding") worden voor elk scenario gesloten met "Close app".
+  Op een trage runner liggen ze anders over de app. Is de UI-boom onbereikbaar, dan gaan we eerst naar HOME.
 - Bij een falend scenario: screenshot en page source in het artifact `mobile-failures-<run>`, en een compacte
   page source (`DUMP_UI=true`) in het log van de job.
 
