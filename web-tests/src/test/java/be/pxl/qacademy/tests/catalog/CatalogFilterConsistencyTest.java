@@ -28,7 +28,7 @@ import java.util.List;
  */
 @Tag("catalog")
 @Tag("US-02")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.GIJS)
 @DisplayName("US-02 Catalogus filteren: prijsgrenzen en UI = API")
 class CatalogFilterConsistencyTest extends BaseUiTest {
 

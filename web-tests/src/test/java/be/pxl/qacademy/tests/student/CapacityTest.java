@@ -20,7 +20,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("student")
 @Tag("US-10")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.FLOR)
 @DisplayName("US-10 Volle cursus: HARD_CAP weigert, WAITLIST zet op de wachtlijst")
 class CapacityTest extends BaseUiTest {
 

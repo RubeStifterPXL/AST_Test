@@ -21,7 +21,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("instructor")
 @Tag("US-15")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.FLOR)
 @DisplayName("US-15 Aanwezigheid en resultaten registreren, enkel voor eigen cursus")
 class InstructorAttendanceAndResultsTest extends BaseUiTest {
 

@@ -21,7 +21,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("auth")
 @Tag("US-05")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.RUBE)
 @DisplayName("US-05 Inloggen en uitloggen via Keycloak")
 class LoginLogoutTest extends BaseUiTest {
 

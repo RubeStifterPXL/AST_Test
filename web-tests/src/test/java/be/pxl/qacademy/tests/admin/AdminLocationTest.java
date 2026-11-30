@@ -20,7 +20,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("admin")
 @Tag("US-17")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.GIJS)
 @DisplayName("US-17 Locaties beheren als admin")
 class AdminLocationTest extends BaseUiTest {
 

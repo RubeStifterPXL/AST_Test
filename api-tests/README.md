@@ -13,7 +13,7 @@ api-tests/
 ├── postman/qacademy-team2.postman_collection.json
 ├── postman/qacademy-team2.postman_environment.json   bevat GEEN wachtwoord (zie hieronder)
 ├── testplan/Testplan_QAcademy_Team2.xlsx    Overzicht, Testplan, Stappen, Dekking, Testdata, Bugs, Prestatie
-└── LOGBOEK.md                               werkverdeling en tijdsregistratie per teamlid (PE1)
+└── logbook.md                               werkverdeling en tijdsregistratie per teamlid (PE1)
 ../.github/workflows/api-tests.yml           pipeline
 ../bug-reports/api/                          BUG-01..04, PERF-01 en sjablonen
 ```

@@ -23,7 +23,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("student")
 @Tag("US-10")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.GIJS)
 @DisplayName("US-10 Capaciteit in volgorde: max-1, max, max+1, en vrijgekomen plaats")
 class CapacityBoundaryTest extends BaseUiTest {
 

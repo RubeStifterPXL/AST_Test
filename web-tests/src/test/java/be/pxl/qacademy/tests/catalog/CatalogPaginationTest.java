@@ -24,7 +24,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("catalog")
 @Tag("US-03")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.RUBE)
 @DisplayName("US-03 Bladeren door de catalogus")
 class CatalogPaginationTest extends BaseUiTest {
 

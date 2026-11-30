@@ -28,7 +28,7 @@ import java.util.TreeSet;
  */
 @Tag("auth")
 @Tag("US-06")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.GIJS)
 @DisplayName("US-06 Rollenmatrix: exact de navigatielinks die bij de rol horen")
 class RoleNavigationMatrixTest extends BaseUiTest {
 

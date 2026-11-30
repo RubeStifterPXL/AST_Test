@@ -20,7 +20,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("auth")
 @Tag("US-07")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.RUBE)
 @DisplayName("US-07 Instructor heeft geen toegang tot admin-functies")
 class InstructorAuthorizationTest extends BaseUiTest {
 

@@ -27,7 +27,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("admin")
 @Tag("US-16")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.FLOR)
 @DisplayName("US-16 Admin-acties en hun effect op de publieke catalogus")
 class AdminCourseLifecycleTest extends BaseUiTest {
 

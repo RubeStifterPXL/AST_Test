@@ -18,7 +18,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("student")
 @Tag("US-11")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.FLOR)
 @DisplayName("US-11 Inschrijving annuleren en doorschuiven van de wachtlijst")
 class CancelSubscriptionTest extends BaseUiTest {
 
