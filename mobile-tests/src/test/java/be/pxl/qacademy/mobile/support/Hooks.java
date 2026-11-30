@@ -32,7 +32,9 @@ public class Hooks {
     public void knownStartState() {
         Device.goOnline();
         Device.rotate(ScreenOrientation.PORTRAIT);
+        Device.dismissSystemDialogs();
         DriverManager.resetApp();
+        Device.dismissSystemDialogs();
     }
 
     @After(order = 100)

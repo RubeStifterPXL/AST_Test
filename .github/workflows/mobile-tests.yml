@@ -92,8 +92,9 @@ jobs:
       - name: Compile tests
         run: sh ./mvnw -B -ntp test-compile
 
-      - name: Cache AVD snapshot
-        uses: actions/cache@v4
+      # restore/save apart: de gewone cache-stap bewaart niets als de tests falen
+      - name: Restore AVD snapshot
+        uses: actions/cache/restore@v4
         id: avd-cache
         with:
           path: |
@@ -114,7 +115,18 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: echo "AVD snapshot aangemaakt"
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            echo "AVD snapshot aangemaakt"
+
+      - name: Save AVD snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: ${{ steps.avd-cache.outputs.cache-primary-key }}
 
       # Appium starten, dan de volledige suite op de emulator (headless: -no-window).
       - name: Run mobile tests on the emulator
@@ -132,6 +144,9 @@ jobs:
           working-directory: mobile-tests
           script: |
             adb shell getprop ro.build.version.release
+            # Geen ANR-/crashdialogen van systeemapps (bv. Pixel Launcher op een trage runner) over de app
+            adb shell settings put global hide_error_dialogs 1
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
             nohup appium --address 127.0.0.1 --port 4723 --log-level warn --log target/appium.log > /dev/null 2>&1 &
             mkdir -p target && sleep 10
             sh ./mvnw -B -ntp surefire:test "-Dtags=$TAGS"

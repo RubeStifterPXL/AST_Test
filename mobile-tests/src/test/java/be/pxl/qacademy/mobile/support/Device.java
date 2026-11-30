@@ -54,6 +54,25 @@ public final class Device {
         DriverManager.driver().executeScript("mobile: performEditorAction", Map.of("action", "search"));
     }
 
+    /**
+     * Sluit een systeemdialoog "... isn't responding" (ANR) of "... keeps stopping" als die openstaat.
+     * Op een trage CI-emulator kan bv. de Pixel Launcher net na het opstarten zo'n dialoog tonen;
+     * die ligt dan over de app en blokkeert elk scenario. De app onder test zelf is hier niet de
+     * oorzaak: blijft een dialoog over onze app hangen, dan faalt het scenario wel gewoon.
+     */
+    public static void dismissSystemDialogs() {
+        AndroidDriver driver = DriverManager.driver();
+        for (int i = 0; i < 3; i++) {
+            var buttons = driver.findElements(org.openqa.selenium.By.id("android:id/aerr_close"));
+            if (buttons.isEmpty()) {
+                return;
+            }
+            System.out.println("[device] systeemdialoog gesloten: " + driver.findElements(
+                    org.openqa.selenium.By.id("android:id/alertTitle")).stream().map(e -> e.getText()).toList());
+            buttons.get(0).click();
+        }
+    }
+
     public static void hideKeyboard() {
         AndroidDriver driver = DriverManager.driver();
         if (driver.isKeyboardShown()) {
