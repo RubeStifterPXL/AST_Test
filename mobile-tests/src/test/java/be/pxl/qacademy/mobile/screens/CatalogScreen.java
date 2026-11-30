@@ -86,6 +86,15 @@ public class CatalogScreen extends BaseScreen {
         }
     }
 
+    /** Klapt het filterpaneel dicht (als het open staat), zodat de lijst het scherm krijgt. */
+    public void hideFilters() {
+        if (Waits.isPresent(FILTER_APPLY)) {
+            Device.hideKeyboard();
+            Waits.click(FILTER_TOGGLE);
+            Waits.gone(FILTER_APPLY);
+        }
+    }
+
     public void setFreeOnly(boolean on) {
         openFilters();
         setSwitch(FILTER_FREE, on);
@@ -243,6 +252,7 @@ public class CatalogScreen extends BaseScreen {
      * betrouwbaar, daarom kijken we naar de inhoud.
      */
     private List<String> collect(boolean useLoadMore) {
+        hideFilters();
         Gestures.scrollToTop(LIST);
         Set<String> seen = new LinkedHashSet<>();
         List<String> duplicates = new ArrayList<>();

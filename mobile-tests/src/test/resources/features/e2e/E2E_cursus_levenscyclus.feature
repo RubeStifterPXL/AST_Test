@@ -31,7 +31,7 @@ Functionaliteit: E2E - Levenscyclus van een cursus in de app
     En ik "Present" kies voor "student 8"
     En ik "Present" kies voor "student 9"
     En ik de aanwezigheden bewaar
-    Dan zie ik de melding "Attendance saved for 2 student(s)"
+    Dan zie ik de melding "Attendance saved for 2 students."
     Als ik de resultaten van "de E2E-cursus" open
     En ik voor "student 8" score "82" als geslaagd bewaar
     Dan zie ik de melding "Result saved."

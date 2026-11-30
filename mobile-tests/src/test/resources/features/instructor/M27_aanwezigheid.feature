@@ -14,7 +14,7 @@ Functionaliteit: M27 - Aanwezigheid registreren
     En ik "Present" kies voor "student"
     En ik "Excused" kies voor "student 2"
     En ik de aanwezigheden bewaar
-    Dan zie ik de melding "Attendance saved for 2 student(s)"
+    Dan zie ik de melding "Attendance saved for 2 students."
     En bewaart de API "PRESENT" voor "student" en "EXCUSED" voor "student 2" in "de lescursus"
     Als ik de aanwezigheden van "de lescursus" opnieuw open
     Dan is "Present" gekozen voor "student"
