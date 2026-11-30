@@ -1,5 +1,6 @@
 package be.pxl.qacademy.mobile.screens;
 
+import be.pxl.qacademy.mobile.support.Device;
 import be.pxl.qacademy.mobile.support.DriverManager;
 import be.pxl.qacademy.mobile.support.Gestures;
 import be.pxl.qacademy.mobile.support.Waits;
@@ -29,6 +30,7 @@ public class ManageCourseScreen extends BaseScreen {
     private static final By ROSTER_EMPTY = id("roster-empty");
     private static final By ATTENDANCE_EMPTY = id("attendance-mark-empty");
     private static final By RESULTS_EMPTY = id("results-mark-empty");
+    private static final By ATTENDANCE_SAVE = id("attendance-save");
     private static final By SCROLLABLE = By.xpath("//*[@scrollable='true']");
     private static final By TEXTS = By.className("android.widget.TextView");
     private static final By EDITS = By.className("android.widget.EditText");
@@ -92,31 +94,32 @@ public class ManageCourseScreen extends BaseScreen {
 
     // ---------- aanwezigheid ----------
 
-    /** Kies Present, Absent of Excused bij de student. */
+    /** Kies Present, Absent of Excused bij de student (chip {@code attendance-chip-<studentId>-<STATUS>}). */
     public void chooseAttendance(String displayName, String option) {
-        WebElement name = scrollToName(displayName);
-        WebElement choice = closestBelow(name, Waits.all(Waits.text(option)), 420, e -> true)
-                .orElseThrow(() -> new AssertionError("Geen knop '" + option + "' bij " + displayName));
-        choice.click();
+        Waits.click(attendanceChip(displayName, option));
     }
 
     /** Is de gekozen optie bij de student geselecteerd (bewaarde waarde na opnieuw openen)? */
     public boolean isAttendanceSelected(String displayName, String option) {
-        WebElement name = scrollToName(displayName);
-        Optional<WebElement> label = closestBelow(name, Waits.all(Waits.text(option)), 420, e -> true);
-        if (label.isEmpty()) {
-            return false;
-        }
-        Rectangle r = label.get().getRect();
-        List<WebElement> radios = DriverManager.driver().findElements(By.className("android.widget.RadioButton"));
-        return radios.stream().filter(radio -> Math.abs(center(radio.getRect()) - center(r)) < 70)
-                .anyMatch(radio -> "true".equals(radio.getAttribute("checked")))
-                || "true".equals(label.get().getAttribute("selected"))
-                || "true".equals(label.get().getAttribute("checked"));
+        List<WebElement> chip = Waits.all(attendanceChip(displayName, option));
+        return !chip.isEmpty() && "true".equals(chip.get(0).getAttribute("checked"));
     }
 
     public void saveAttendance() {
-        Gestures.scrollTo(SCROLLABLE, Waits.text("Save attendance")).click();
+        Device.hideKeyboard();
+        Waits.click(ATTENDANCE_SAVE);
+    }
+
+    /** Rij-id van de student in de aanwezigheidslijst: {@code attendance-name-<studentId>} met zijn naam. */
+    private static By attendanceChip(String displayName, String option) {
+        WebElement name = Waits.visible(By.xpath("//*[starts-with(@resource-id,'attendance-name-') and @text="
+                + xpathLiteral(displayName) + "]"));
+        String studentId = name.getAttribute("resource-id").substring("attendance-name-".length());
+        return id("attendance-chip-" + studentId + "-" + option.toUpperCase(java.util.Locale.ROOT));
+    }
+
+    private static String xpathLiteral(String value) {
+        return value.contains("'") ? "\"" + value + "\"" : "'" + value + "'";
     }
 
     // ---------- resultaten ----------

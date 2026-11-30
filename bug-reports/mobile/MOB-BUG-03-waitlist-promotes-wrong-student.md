@@ -40,7 +40,7 @@ TextView id=subscription-status-qa-…-wachtlijstcursus-83r6n6158 t="On waitlist
 ```
 
 ## Bewijs
-- CI-run: [run 46472052576](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46472052576) (PR #6).
+- CI-runs (PR #6): [run 46472052576](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46472052576) en [run 46481435955](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46481435955).
 - Screenshot en page source: artifact `mobile-failures-<run>` → `De_langst_wachtende_krijgt_de_vrijgekomen_plaats_niet_de_laatst_gekomene.png` / `.xml`.
 
 ## Impact

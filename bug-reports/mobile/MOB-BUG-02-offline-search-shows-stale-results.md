@@ -6,13 +6,13 @@
 | User story | M13 – Als gebruiker wil ik begrijpen dat ik offline ben |
 | Scherm | Catalog (`catalog-search`, `catalog-search-button`, `catalog-error`, `offline-banner`) |
 | Rol | Gast (ook als student, zelfde scherm) |
-| Toestel | Pixel 9 emulator (sdk_gphone64_x86_64); CI: Android-emulator `google_apis` x86_64 |
+| Toestel | Pixel 9 emulator (sdk_gphone64_x86_64); CI: Android-emulator `google_apis` x86_64, profiel Pixel 6 (1080x2400) |
 | Android-versie | Android 14 (API 34) |
 | App-versie | 1.0.0 (versionCode 1), `mobile-tests/apk/qacademy-team2.apk` |
 | Server | Team 2 – https://qacademyb.duckdns.org |
 | Ernst / prioriteit | Middel / Middel |
 | Scenario | `features/network/M13_offline.feature` – "Zoeken zonder verbinding toont een melding in plaats van oude resultaten" |
-| Reproduceerbaar | Ja, bij elke run (lokaal 30/11/2026), ook bij verkennend testen |
+| Reproduceerbaar | Ja, bij elke run (lokaal 30/11/2026 en in elke CI-run), ook bij verkennend testen |
 | Status | Open |
 
 ## Precondities
@@ -38,7 +38,7 @@ Ter vergelijking: een cursusdetail openen zonder verbinding toont wél de meldin
 
 ## Bewijs
 - Lokale run 30/11/2026 (Pixel 9 emulator, Android 14).
-- CI-run: workflow *Mobile tests (Appium)* `[te bevestigen na de eerste CI-run]`.
+- CI-runs (PR #6): [run 46472052576](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46472052576) en [run 46481435955](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46481435955), workflow *Mobile tests (Appium)*.
 - Screenshot + page source: artifact `mobile-failures-<run>` → `Zoeken_zonder_verbinding_toont_een_melding_in_plaats_van_oude_resultaten.png` / `.xml`.
 
 ## Impact

@@ -6,13 +6,13 @@
 | User story | M10 – Als gebruiker wil ik filteren |
 | Scherm | Catalog, filters (`filter-age`, `filter-max-price`, `filter-apply`, `catalog-error`) |
 | Rol | Gast (ook als student, zelfde scherm) |
-| Toestel | Pixel 9 emulator (sdk_gphone64_x86_64); CI: Android-emulator `google_apis` x86_64 |
+| Toestel | Pixel 9 emulator (sdk_gphone64_x86_64); CI: Android-emulator `google_apis` x86_64, profiel Pixel 6 (1080x2400) |
 | Android-versie | Android 14 (API 34) |
 | App-versie | 1.0.0 (versionCode 1), `mobile-tests/apk/qacademy-team2.apk` |
 | Server | Team 2 – https://qacademyb.duckdns.org |
 | Ernst / prioriteit | Middel / Middel |
 | Scenario | `features/catalog/M10_filteren.feature` – "Ongeldige waarde toont de foutmelding van de server en de app crasht niet" (5 voorbeelden) |
-| Reproduceerbaar | Ja, bij elke run (lokaal 30/11/2026) |
+| Reproduceerbaar | Ja, bij elke run (lokaal 30/11/2026 en in elke CI-run) |
 | Status | Open |
 
 ## Precondities
@@ -50,7 +50,7 @@ Geldige grenswaarden (Age `0` en `120`, Max price `0`) werken correct (scenario 
 
 ## Bewijs
 - Lokale run 30/11/2026 (Pixel 9 emulator, Android 14): 5 van de 5 voorbeelden falen op dezelfde stap.
-- CI-run: workflow *Mobile tests (Appium)* `[te bevestigen na de eerste CI-run]`.
+- CI-runs (PR #6): [run 46472052576](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46472052576) en [run 46481435955](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46481435955), workflow *Mobile tests (Appium)*.
 - Screenshot + page source: artifact `mobile-failures-<run>` → `Ongeldige_waarde_toont_de_foutmelding_van_de_server_en_de_app_crasht_niet_Age_121_.png` / `.xml`.
 
 ## Impact

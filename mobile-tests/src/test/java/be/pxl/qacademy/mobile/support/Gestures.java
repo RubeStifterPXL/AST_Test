@@ -33,8 +33,11 @@ public final class Gestures {
                     return candidate;
                 }
             }
-            boolean canScrollMore = scrollOnce(container, "down", 0.6);
-            if (!canScrollMore && driver.findElements(target).isEmpty()) {
+            // De terugkeerwaarde van scrollGesture is bij Compose-lijsten niet betrouwbaar:
+            // we stoppen pas als de inhoud na een beweging niet meer verandert.
+            String before = driver.getPageSource();
+            scrollOnce(container, "down", 0.6);
+            if (driver.getPageSource().equals(before) && driver.findElements(target).isEmpty()) {
                 break;
             }
         }
