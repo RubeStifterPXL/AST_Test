@@ -1425,7 +1425,7 @@
           }
         },
         {
-          "name": "TC05.02 Locatie aanmaken (roomCapacity 0)",
+          "name": "TC05.02 Locatie aanmaken (geldig) en grenswaarde roomCapacity 0",
           "event": [
             {
               "listen": "test",
@@ -1433,11 +1433,22 @@
                 "type": "text/javascript",
                 "exec": [
                   "const j = (() => { try { return pm.response.json(); } catch (e) { return null; } })();",
-                  "const L = Array.isArray(j) ? j : ((j && Array.isArray(j.content)) ? j.content : []);",
                   "const cv = n => pm.collectionVariables.get(n);",
+                  "// Hoofdrequest: geldige locatie (roomCapacity 1). loc2 wordt gebruikt door TC05.03-TC05.10,",
+                  "// los van de grenswaardetest hieronder, zodat BUG-04 die stappen niet meer laat meefalen.",
                   "pm.test('Status is 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('loc2', j.id);",
-                  "pm.test('Respons bevat de ingevoerde waarden', () => { pm.expect(j.name).to.eql('QA Zaal ' + cv('run_id')); pm.expect(j.city).to.eql('Hasselt'); pm.expect(j.roomCapacity).to.eql(0); });"
+                  "pm.collectionVariables.set('loc2', j && j.id);",
+                  "pm.test('Respons bevat de ingevoerde waarden', () => { pm.expect(j.name).to.eql('QA Zaal ' + cv('run_id')); pm.expect(j.city).to.eql('Hasselt'); pm.expect(j.roomCapacity).to.eql(1); });",
+                  "// Grenswaarde: roomCapacity 0 is volgens de Swagger (LocationRequest, minimum 0) geldig (BUG-04).",
+                  "const base = pm.environment.get('base_url');",
+                  "const hdr = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cv('tok_admin') };",
+                  "pm.sendRequest({ url: base + '/api/admin/locations', method: 'POST', header: hdr,",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ name: 'QA Zaal nul ' + cv('run_id'), address: 'Teststraat 1', city: 'Hasselt', country: 'Belgie', roomCapacity: 0 }) } }, (err, res) => {",
+                  "  pm.test('roomCapacity 0 (ondergrens) geeft 201', () => { pm.expect(err ? String(err) : null, 'netwerkfout').to.be.null; pm.expect(res.code, 'status').to.eql(201); });",
+                  "  // Opruimen als de SUT de locatie toch aanmaakt (bv. na een fix van BUG-04).",
+                  "  const id = (() => { try { return res.json().id; } catch (e) { return null; } })();",
+                  "  if (!err && res.code === 201 && id) { pm.sendRequest({ url: base + '/api/admin/locations/' + id, method: 'DELETE', header: hdr }, () => {}); }",
+                  "});"
                 ]
               }
             }
@@ -1468,14 +1479,14 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"QA Zaal {{run_id}}\",\n  \"address\": \"Teststraat 1\",\n  \"city\": \"Hasselt\",\n  \"country\": \"Belgie\",\n  \"roomCapacity\": 0\n}",
+              "raw": "{\n  \"name\": \"QA Zaal {{run_id}}\",\n  \"address\": \"Teststraat 1\",\n  \"city\": \"Hasselt\",\n  \"country\": \"Belgie\",\n  \"roomCapacity\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "201 met de ingevoerde waarden; roomCapacity 0 is de ondergrens."
+            "description": "201 met de ingevoerde waarden (roomCapacity 1, wordt loc2 voor de rest van TC05). Extra call: roomCapacity 0 is de ondergrens volgens de Swagger en moet ook 201 geven (BUG-04); die locatie wordt meteen weer verwijderd."
           }
         },
         {
