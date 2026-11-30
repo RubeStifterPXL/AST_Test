@@ -25,7 +25,9 @@ public class NetworkSteps {
     @Als("het toestel offline gaat")
     public void goOffline() {
         Device.goOffline();
-        Waits.visible(Waits.id("offline-banner"), NETWORK_CHANGE);
+        // De app merkt de wijziging via de ConnectivityManager; wacht tot de balk er is
+        // (schermen zonder balk, zoals het loginscherm, gaan na de time-out gewoon verder).
+        Waits.appears(Waits.id("offline-banner"), Duration.ofSeconds(15));
     }
 
     @Als("het toestel weer online gaat")

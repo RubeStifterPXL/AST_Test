@@ -1,7 +1,7 @@
 package be.pxl.qacademy.mobile.support;
 
 import be.pxl.qacademy.mobile.api.QAcademyApi;
-import be.pxl.qacademy.mobile.config.TestUser;
+import be.pxl.qacademy.mobile.config.Account;
 import be.pxl.qacademy.mobile.factories.CourseBuilder;
 import be.pxl.qacademy.mobile.factories.TestCourse;
 import be.pxl.qacademy.mobile.factories.TestDataTracker;
@@ -19,7 +19,7 @@ public class TestContext {
     private final TestDataTracker tracker = new TestDataTracker();
     private final QAcademyApi api = new QAcademyApi();
     private final Map<String, TestCourse> courses = new LinkedHashMap<>();
-    private TestUser currentUser;
+    private Account currentUser;
     private String lastCourseName;
 
     public TestDataTracker tracker() {
@@ -75,11 +75,11 @@ public class TestContext {
         return be.pxl.qacademy.mobile.factories.RunId.value() + " " + label;
     }
 
-    public TestUser currentUser() {
+    public Account currentUser() {
         return currentUser;
     }
 
-    public void currentUser(TestUser user) {
+    public void currentUser(Account user) {
         this.currentUser = user;
     }
 

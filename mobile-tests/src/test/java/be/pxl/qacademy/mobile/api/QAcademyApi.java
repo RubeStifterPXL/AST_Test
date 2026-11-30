@@ -1,5 +1,6 @@
 package be.pxl.qacademy.mobile.api;
 
+import be.pxl.qacademy.mobile.config.Account;
 import be.pxl.qacademy.mobile.config.TestUser;
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -221,5 +222,82 @@ public final class QAcademyApi {
 
     public ApiClient.Response downloadCertificate(TestUser student, String courseId) {
         return api.get(student, "/api/certificates/me/" + courseId + "/pdf");
+    }
+
+    // ---------- acties als een (run-)account ----------
+
+    public JsonNode subscribe(Account student, String courseId) {
+        return api.post(student, "/api/subscriptions", Map.of("courseId", courseId)).expectOk().json();
+    }
+
+    public ApiClient.Response trySubscribe(Account student, String courseId) {
+        return api.post(student, "/api/subscriptions", Map.of("courseId", courseId));
+    }
+
+    public JsonNode mySubscriptionFor(Account student, String courseId) {
+        for (JsonNode sub : api.get(student, "/api/subscriptions/me").expectOk().json()) {
+            if (courseId.equals(sub.path("courseId").asText()) && !"CANCELLED".equals(sub.path("status").asText())) {
+                return sub;
+            }
+        }
+        return null;
+    }
+
+    /** Status van de inschrijving (ook CANCELLED), of null als er geen is. */
+    public String subscriptionStatus(Account student, String courseId) {
+        String status = null;
+        for (JsonNode sub : api.get(student, "/api/subscriptions/me").expectOk().json()) {
+            if (courseId.equals(sub.path("courseId").asText())) {
+                status = sub.path("status").asText();
+                if (!"CANCELLED".equals(status)) {
+                    return status;
+                }
+            }
+        }
+        return status;
+    }
+
+    public long subscriptionCount(Account student, String courseId) {
+        long count = 0;
+        for (JsonNode sub : api.get(student, "/api/subscriptions/me").expectOk().json()) {
+            if (courseId.equals(sub.path("courseId").asText()) && !"CANCELLED".equals(sub.path("status").asText())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public void payExternal(Account student, String subscriptionId) {
+        api.post(student, "/api/payments/" + subscriptionId + "/checkout", Map.of("method", "EXTERNAL")).expectOk();
+    }
+
+    public void cancelSubscription(Account student, String subscriptionId) {
+        api.delete(student, "/api/subscriptions/" + subscriptionId).expectOk();
+    }
+
+    public void markAttendance(Account marker, String courseId, Map<String, String> statusByUserId) {
+        List<Map<String, String>> entries = statusByUserId.entrySet().stream()
+                .map(e -> Map.of("userId", e.getKey(), "status", e.getValue()))
+                .toList();
+        api.post(marker, "/api/admin/courses/" + courseId + "/attendance", Map.of("entries", entries)).expectOk();
+    }
+
+    public void recordExamResult(Account marker, String courseId, String userId, int score, boolean passed) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("userId", userId);
+        body.put("courseId", courseId);
+        body.put("score", score);
+        body.put("passed", passed);
+        api.post(marker, "/api/admin/exam-results", body).expectOk();
+    }
+
+    /** Aanwezigheden zoals de API ze bewaart: userId -> status. */
+    public Map<String, String> attendance(String courseId) {
+        Map<String, String> result = new HashMap<>();
+        JsonNode list = api.get(TestUser.ADMIN, "/api/admin/courses/" + courseId + "/attendance").expectOk().json();
+        for (JsonNode entry : list.isArray() ? list : list.path("content")) {
+            result.put(entry.path("userId").asText(), entry.path("status").asText());
+        }
+        return result;
     }
 }

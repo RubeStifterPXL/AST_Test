@@ -1,6 +1,7 @@
 package be.pxl.qacademy.mobile.api;
 
 import be.pxl.qacademy.mobile.config.Config;
+import be.pxl.qacademy.mobile.config.Account;
 import be.pxl.qacademy.mobile.config.TestUser;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,7 +14,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -28,7 +29,7 @@ public final class ApiClient {
     private static final ApiClient INSTANCE = new ApiClient();
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
-    private final Map<TestUser, Token> tokens = new EnumMap<>(TestUser.class);
+    private final Map<String, Token> tokens = new HashMap<>();
 
     private record Token(String value, Instant expiresAt) {
     }
@@ -40,8 +41,12 @@ public final class ApiClient {
         return INSTANCE;
     }
 
-    public synchronized String token(TestUser user) {
-        Token cached = tokens.get(user);
+    public String token(TestUser user) {
+        return token(user.account());
+    }
+
+    public synchronized String token(Account user) {
+        Token cached = tokens.get(user.username());
         if (cached != null && Instant.now().isBefore(cached.expiresAt().minusSeconds(30))) {
             return cached.value();
         }
@@ -67,23 +72,39 @@ public final class ApiClient {
         JsonNode body = response.json();
         Token token = new Token(body.get("access_token").asText(),
                 Instant.now().plusSeconds(body.path("expires_in").asLong(300)));
-        tokens.put(user, token);
+        tokens.put(user.username(), token);
         return token.value();
     }
 
     public Response get(TestUser user, String path) {
+        return send("GET", user.account(), path, null);
+    }
+
+    public Response get(Account user, String path) {
         return send("GET", user, path, null);
     }
 
     public Response post(TestUser user, String path, Object body) {
+        return send("POST", user.account(), path, body);
+    }
+
+    public Response post(Account user, String path, Object body) {
         return send("POST", user, path, body);
     }
 
     public Response put(TestUser user, String path, Object body) {
+        return send("PUT", user.account(), path, body);
+    }
+
+    public Response put(Account user, String path, Object body) {
         return send("PUT", user, path, body);
     }
 
     public Response delete(TestUser user, String path) {
+        return send("DELETE", user.account(), path, null);
+    }
+
+    public Response delete(Account user, String path) {
         return send("DELETE", user, path, null);
     }
 
@@ -92,7 +113,7 @@ public final class ApiClient {
         return send("GET", null, path, null);
     }
 
-    private Response send(String method, TestUser user, String path, Object body) {
+    private Response send(String method, Account user, String path, Object body) {
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(Config.baseUrl() + path))
                 .timeout(Duration.ofSeconds(30))
                 .header("Accept", "application/json");

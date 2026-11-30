@@ -115,11 +115,6 @@ public class CatalogSteps {
         assertThat(catalog.collectAllSlugs()).doesNotContain(context.course(name).slug());
     }
 
-    @Dan("zie ik de melding {string}")
-    public void emptyMessage(String expected) {
-        Waits.textEquals(Waits.id("catalog-empty"), expected);
-    }
-
     // ---------- bladeren (scroll-gebaar) ----------
 
     @Dan("staan er {int} cursussen in de lijst")

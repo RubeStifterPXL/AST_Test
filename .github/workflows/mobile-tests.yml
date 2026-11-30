@@ -1,0 +1,153 @@
+name: Mobile tests (Appium)
+
+# Triggers (gemotiveerd):
+# - workflow_dispatch: manueel, met keuze van server en Cucumber-tags (bv. "@M13" of "@smoke").
+# - pull_request op mobile-tests/**: elke wijziging aan de mobiele suite wordt getest vóór de merge.
+# Geen push- of nachtelijke trigger: een emulatorrun kost ±20-30 min Actions-tijd en de
+# QAcademy-omgeving wordt gedeeld met de API- en web-pipelines.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "mobile-tests/**"
+      - ".github/workflows/mobile-tests.yml"
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: "Cucumber-tags (leeg = alles behalve @wip)"
+        required: false
+        default: ""
+      base_url:
+        description: "Tegen welke server testen? (standaard: team 2)"
+        required: true
+        default: "https://qacademyb.duckdns.org"
+        type: choice
+        options:
+          - "https://qacademyb.duckdns.org"
+          - "https://qacademya.duckdns.org"
+
+# Nooit tegelijk met de API- of web-tests tegen dezelfde omgeving.
+concurrency:
+  group: qacademy-environment
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  appium:
+    name: Android emulator (API 34) / Appium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: mobile-tests
+    env:
+      BASE_URL: ${{ inputs.base_url || vars.QA_BASE_URL || 'https://qacademyb.duckdns.org' }}
+      KEYCLOAK_URL: ${{ vars.QA_KEYCLOAK_URL || 'https://qacademy-auth.duckdns.org' }}
+      QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+      TAGS: ${{ inputs.tags != '' && inputs.tags || 'not @wip' }}
+      API_LEVEL: "34"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Check required secret
+        run: |
+          if [ -z "$QA_PASSWORD" ]; then
+            echo "::error::Repository secret QA_PASSWORD is not set (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      # Hardwareversnelling voor de emulator (KVM) op de Linux-runner
+      - name: Enable KVM
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: mobile-tests/pom.xml
+
+      - name: Set up Node.js (Appium)
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install Appium and the UiAutomator2 driver
+        run: |
+          npm install -g appium@3.9.1
+          appium driver install --source=npm appium-uiautomator2-driver@8.7.3
+          appium --version
+
+      - name: Compile tests
+        run: sh ./mvnw -B -ntp test-compile
+
+      - name: Cache AVD snapshot
+        uses: actions/cache@v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-${{ env.API_LEVEL }}-google_apis-x86_64-v1
+
+      - name: Create AVD snapshot (first run only)
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: echo "AVD snapshot aangemaakt"
+
+      # Appium starten, dan de volledige suite op de emulator (headless: -no-window).
+      - name: Run mobile tests on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          working-directory: mobile-tests
+          script: |
+            adb shell getprop ro.build.version.release
+            nohup appium --address 127.0.0.1 --port 4723 --log-level warn --log target/appium.log > /dev/null 2>&1 &
+            mkdir -p target && sleep 10
+            sh ./mvnw -B -ntp surefire:test "-Dtags=$TAGS"
+
+      - name: Write job summary
+        if: always()
+        run: python3 ci/summary.py target/reports/cucumber.json "Android API ${{ env.API_LEVEL }} emulator" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish HTML, JSON and JUnit report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: mobile-report-${{ github.run_number }}
+          path: |
+            mobile-tests/target/reports/
+            mobile-tests/target/surefire-reports/*.xml
+            mobile-tests/target/appium.log
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish screenshots and page sources of failed scenarios
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: mobile-failures-${{ github.run_number }}
+          path: mobile-tests/target/artifacts/
+          if-no-files-found: ignore
+          retention-days: 14

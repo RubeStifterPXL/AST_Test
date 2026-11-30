@@ -133,9 +133,10 @@ public class DetailSteps {
         assertThat(detail.capacity()).isEqualTo(expected);
     }
 
+    /** Exacte tekst op het detailscherm, bv. "Minimum age: 16" of "Your subscription: Confirmed". */
     @Dan("toont het detail {string}")
-    public void showsMinAge(String expected) {
-        assertThat(detail.minAge()).isEqualTo(expected);
+    public void showsText(String expected) {
+        Waits.visible(Waits.text(expected));
     }
 
     @Dan("toont het detail geen minimumleeftijd")

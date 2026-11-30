@@ -1,6 +1,8 @@
 package be.pxl.qacademy.mobile.steps;
 
+import be.pxl.qacademy.mobile.config.Account;
 import be.pxl.qacademy.mobile.config.TestUser;
+import be.pxl.qacademy.mobile.factories.RunAccounts;
 import be.pxl.qacademy.mobile.screens.LoginScreen;
 import be.pxl.qacademy.mobile.support.TestContext;
 import be.pxl.qacademy.mobile.support.Waits;
@@ -28,12 +30,21 @@ public class LoginSteps {
         login.waitUntilShown();
     }
 
+    /** Inloggen via het loginscherm (UI). Het wachtwoord komt uit QA_PASSWORD. */
     @Als("ik inlog als {string}")
     public void logInAs(String alias) {
-        TestUser user = TestUser.byAlias(alias);
-        context.currentUser(user);
+        Account account = RunAccounts.byAlias(alias);
+        context.currentUser(account);
         login.waitUntilShown();
-        login.logIn(user.username(), user.password());
+        login.logIn(account.username(), account.password());
+    }
+
+    @Als("ik inlog als {string} met de gebruikersnaam in hoofdletters")
+    public void logInUpperCase(String alias) {
+        Account account = RunAccounts.byAlias(alias);
+        context.currentUser(account);
+        login.waitUntilShown();
+        login.logIn(account.username().toUpperCase(java.util.Locale.ROOT), account.password());
     }
 
     @Als("ik inlog als {string} met een verkeerd wachtwoord")

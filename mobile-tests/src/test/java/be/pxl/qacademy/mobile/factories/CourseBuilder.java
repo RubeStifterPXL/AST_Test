@@ -1,7 +1,7 @@
 package be.pxl.qacademy.mobile.factories;
 
 import be.pxl.qacademy.mobile.api.QAcademyApi;
-import be.pxl.qacademy.mobile.config.TestUser;
+import be.pxl.qacademy.mobile.config.Account;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
@@ -15,7 +15,7 @@ import java.util.Map;
 
 /**
  * Builder voor testcursussen. Standaard: een gratis, gepubliceerde HARD_CAP-cursus met 10
- * plaatsen, over 30 dagen, op de locatie van deze run, met instructor.test als docent en
+ * plaatsen, over 30 dagen, op de locatie van deze run, met de run-instructor als docent en
  * zonder modules. Titel en slug bevatten altijd de run-id.
  *
  * <pre>{@code
@@ -44,6 +44,7 @@ public final class CourseBuilder {
     private Instant start = Instant.now().plus(Duration.ofDays(30)).truncatedTo(ChronoUnit.HOURS);
     private Duration length = Duration.ofHours(2);
     private boolean withInstructor = true;
+    private Account instructor;
     private boolean withLocation = true;
     private boolean publish = true;
     private final List<String[]> modules = new ArrayList<>();
@@ -105,6 +106,13 @@ public final class CourseBuilder {
 
     public CourseBuilder startsIn(Duration fromNow) {
         this.start = Instant.now().plus(fromNow).truncatedTo(ChronoUnit.MINUTES);
+        return this;
+    }
+
+    /** Andere docent dan de standaard run-instructor. */
+    public CourseBuilder taughtBy(Account instructor) {
+        this.instructor = instructor;
+        this.withInstructor = true;
         return this;
     }
 
@@ -178,7 +186,7 @@ public final class CourseBuilder {
             update.put("startDateTime", iso(start));
             update.put("endDateTime", iso(start.plus(length)));
             update.put("maxSubscribers", maxSubscribers);
-            update.put("instructorIds", withInstructor ? List.of(API.userId(TestUser.INSTRUCTOR)) : List.of());
+            update.put("instructorIds", withInstructor ? List.of((instructor != null ? instructor : RunAccounts.instructor()).userId()) : List.of());
             API.updateCourse(id, update);
         }
 

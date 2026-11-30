@@ -36,6 +36,11 @@ public enum TestUser {
         return Config.password();
     }
 
+    /** Als account (zelfde gebruikersnaam en rol). */
+    public Account account() {
+        return new Account(username(), role, null, null);
+    }
+
     public Role role() {
         return role;
     }
