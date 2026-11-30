@@ -4,6 +4,7 @@ import be.pxl.qacademy.mobile.support.Waits;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,11 +21,20 @@ public class NavBar {
     public static final String PROFILE = "nav-profile";
     public static final String INSTRUCTOR_COURSES = "nav-instructor-courses";
 
+    private static final By TOPBAR_BACK = id("topbar-back");
+
     public void waitUntilShown() {
         Waits.visible(id(PROFILE));
     }
 
+    /**
+     * Opent een tab. Staan we op een onderliggend scherm zonder navigatiebalk (bv. het detail van
+     * een cursus), dan gaan we eerst terug met de terugknop in de titelbalk.
+     */
     public void open(String tabId) {
+        for (int i = 0; i < 3 && !Waits.appears(id(tabId), Duration.ofSeconds(2)) && Waits.isPresent(TOPBAR_BACK); i++) {
+            Waits.click(TOPBAR_BACK);
+        }
         Waits.click(id(tabId));
     }
 

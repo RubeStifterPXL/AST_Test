@@ -50,6 +50,9 @@ public class Hooks {
             Files.createDirectories(dir);
             Files.write(dir.resolve(name + ".png"), png);
             Files.writeString(dir.resolve(name + ".xml"), source, StandardCharsets.UTF_8);
+            if ("true".equalsIgnoreCase(System.getenv("DUMP_UI"))) {
+                System.out.println(UiDump.compact(name, source));
+            }
         } catch (IOException | RuntimeException e) {
             System.err.println("[artifacts] kon screenshot/page source niet bewaren: " + e.getMessage());
         }

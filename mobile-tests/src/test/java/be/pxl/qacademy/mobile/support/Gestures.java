@@ -51,9 +51,21 @@ public final class Gestures {
         return Boolean.TRUE.equals(canScroll);
     }
 
+    /**
+     * Scrolt naar boven tot de inhoud niet meer verandert. De terugkeerwaarde van scrollGesture is
+     * bij Compose-lijsten niet betrouwbaar (soms false terwijl er nog inhoud boven staat), daarom
+     * vergelijken we de page source voor en na elke beweging.
+     */
     public static void scrollToTop(By container) {
-        for (int i = 0; i < MAX_SCROLLS && scrollOnce(container, "up", 1.0); i++) {
-            // verder naar boven
+        AndroidDriver driver = DriverManager.driver();
+        String before = driver.getPageSource();
+        for (int i = 0; i < MAX_SCROLLS; i++) {
+            scrollOnce(container, "up", 1.0);
+            String after = driver.getPageSource();
+            if (after.equals(before)) {
+                return;
+            }
+            before = after;
         }
     }
 

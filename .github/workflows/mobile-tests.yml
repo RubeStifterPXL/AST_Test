@@ -46,6 +46,8 @@ jobs:
       BASE_URL: ${{ inputs.base_url || vars.QA_BASE_URL || 'https://qacademyb.duckdns.org' }}
       KEYCLOAK_URL: ${{ vars.QA_KEYCLOAK_URL || 'https://qacademy-auth.duckdns.org' }}
       QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+      # Compacte page source van falende scenario's ook in het log (naast de artifacts)
+      DUMP_UI: "true"
       # Volgorde: manuele input > repo-variabele MOBILE_TAGS (bv. om een PR-run te beperken) > alles behalve @wip
       TAGS: ${{ inputs.tags != '' && inputs.tags || vars.MOBILE_TAGS || 'not @wip' }}
       API_LEVEL: "34"
