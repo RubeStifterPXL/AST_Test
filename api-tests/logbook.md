@@ -44,7 +44,7 @@
 - BUG-01: de publieke catalogus toont DRAFT- en CANCELLED-cursussen.
 - BUG-02: de wachtlijst promoveert de jongste inschrijving in plaats van de oudste.
 - BUG-03: een `PUT` cursus met onbekende `locationId` geeft 404 in plaats van 400.
-- BUG-04: `POST /api/admin/locations` met `roomCapacity: 0` geeft 400, terwijl de Swagger min 0 toelaat. Veroorzaakt 5 gevolgfouten in TC05.
+- BUG-04: `POST /api/admin/locations` met `roomCapacity: 0` geeft 400, terwijl de Swagger min 0 toelaat. Veroorzaakte 5 gevolgfouten in TC05; opgelost in de collectie op 30/11 (zie sectie 5).
 - PERF-01: de checkout duurt 170–2003 ms, de andere endpoints rond 100 ms.
 
 Een eerste kandidaat-bug rond het verwijderen van een locatie in gebruik bleek een setupfout en is ingetrokken.
@@ -54,6 +54,7 @@ Een eerste kandidaat-bug rond het verwijderen van een locatie in gebruik bleek e
 - `reset-test-data` wist ook data van teamgenoten, dus we spreken af wie wanneer test.
 - Testdata maken we per run zelf aan met een unieke `run_id`. Seed-cursussen wijzigen we niet.
 - Het aantal falende tests verschilt per run (16 tot 22) door de wisselende checkout-responstijd (PERF-01). De andere 16 fails zijn vast.
+- 30/11: TC05.02 maakt `loc2` nu aan met `roomCapacity 1` en test de grenswaarde 0 in een aparte call. Zo hangen TC05.03 t/m TC05.10 niet meer af van BUG-04. Verwacht nu 8 tot 14 rode tests van 446 (8 vast).
 
 ## 6. Hulpmiddelen
 

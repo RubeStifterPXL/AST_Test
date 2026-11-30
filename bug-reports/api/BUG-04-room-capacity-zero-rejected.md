@@ -10,7 +10,7 @@
 | Endpoint | `POST /api/admin/locations` |
 | Rol / token | ADMIN (admin.test) |
 | Omgeving | Team 2 – `https://qacademyb.duckdns.org` |
-| Gevonden door | TC05.02 (grenswaarde roomCapacity 0), run 20/10/2026 |
+| Gevonden door | TC05.02 (grenswaarde roomCapacity 0, extra call), run 20/10/2026 |
 | Status | Open |
 
 ## Omschrijving
@@ -46,10 +46,14 @@ Content-Type: application/json
  "message":"roomCapacity must be greater than 0"}
 ```
 
-Postman-run: `TC05.02 Locatie aanmaken (roomCapacity 0)` – `Status is 201 | expected response to have status code 201 but got 400`.
+Postman-run van 20/10/2026: `TC05.02 Locatie aanmaken (roomCapacity 0)` – `Status is 201 | expected response to have status code 201 but got 400`.
+
+Huidige collectie: `TC05.02 Locatie aanmaken (geldig) en grenswaarde roomCapacity 0` – `roomCapacity 0 (ondergrens) geeft 201 | status: expected 400 to deeply equal 201`.
 
 ## Gevolgschade in de testsuite
-`loc2` wordt niet aangemaakt, waardoor TC05.03, TC05.04, TC05.07, TC05.09 en TC05.10 meefalen (URL `/locations/null`). Dat zijn gevolgfouten van deze ene bug, geen aparte bugs.
+Tot 30/11/2026 maakte TC05.02 `loc2` aan met `roomCapacity 0`. Door deze bug bestond `loc2` niet, waardoor TC05.03, TC05.04, TC05.07, TC05.09 en TC05.10 meefaalden (URL `/locations/null`) en de rest van de locatie-CRUD niet echt getest werd.
+
+Sindsdien maakt TC05.02 `loc2` aan met `roomCapacity 1` en test het de grenswaarde 0 in een aparte call (`roomCapacity 0 (ondergrens) geeft 201`). Die call ruimt de locatie zelf op als de SUT ze toch aanmaakt. Deze bug geeft nu precies 1 rode assertie; TC05.03 t/m TC05.10 zijn groen ([run 46516618664](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46516618664)).
 
 ## Niet getest
 Of `PUT /api/admin/locations/{id}` met `roomCapacity: 0` ook geweigerd wordt, is niet apart getest.
