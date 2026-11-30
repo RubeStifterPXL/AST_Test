@@ -123,6 +123,22 @@ Een scenario faalt alleen door een bug in de app of de backend. Elk rood scenari
 |---|---|
 | M10 "Ongeldige waarde toont de foutmelding van de server ..." (5 voorbeelden) | [MOB-BUG-01](../bug-reports/mobile/MOB-BUG-01-invalid-filter-values-silently-ignored.md) |
 | M13 "Zoeken zonder verbinding toont een melding ..." | [MOB-BUG-02](../bug-reports/mobile/MOB-BUG-02-offline-search-shows-stale-results.md) |
+| M17 "De langst wachtende krijgt de vrijgekomen plaats ..." | [MOB-BUG-03](../bug-reports/mobile/MOB-BUG-03-waitlist-promotes-wrong-student.md) |
+
+Resultaat in CI ([run 46485566288](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46485566288)):
+60 scenario's, 53 groen, 7 rood. Die 7 zijn exact de scenario's hierboven.
+
+## Pipeline (`.github/workflows/mobile-tests.yml`)
+
+- Draait op een Ubuntu-runner met KVM en een Android 14-emulator (API 34, `google_apis`, profiel **Pixel 6**,
+  1080x2400). Het standaardprofiel is 320x640: daarop past amper één cursuskaart onder het filterpaneel.
+- Triggers: een pull request dat `mobile-tests/**` wijzigt, of manueel (`workflow_dispatch`, met keuze van
+  Cucumber-tags en server). De repo-variabele `MOBILE_TAGS` kan een PR-run beperken (bv. `@M10 or @M27`).
+- Het AVD wordt na de eerste run in de cache bewaard, ook als de tests falen.
+- Systeemdialogen ("Pixel Launcher isn't responding") worden uitgezet en, als ze toch verschijnen, voor elk
+  scenario gesloten. Op een trage runner liggen ze anders over de app.
+- Bij een falend scenario: screenshot en page source in het artifact `mobile-failures-<run>`, en een compacte
+  page source (`DUMP_UI=true`) in het log van de job.
 
 ## Probleemoplossing
 
