@@ -27,7 +27,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("catalog")
 @Tag("US-02")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.RUBE)
 @DisplayName("US-02 Catalogus filteren")
 class CatalogFilterTest extends BaseUiTest {
 

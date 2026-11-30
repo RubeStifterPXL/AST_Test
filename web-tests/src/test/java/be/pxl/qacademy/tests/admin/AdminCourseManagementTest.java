@@ -29,7 +29,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("admin")
 @Tag("US-16")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.GIJS)
 @DisplayName("US-16 Cursussen en modules beheren als admin")
 class AdminCourseManagementTest extends BaseUiTest {
 

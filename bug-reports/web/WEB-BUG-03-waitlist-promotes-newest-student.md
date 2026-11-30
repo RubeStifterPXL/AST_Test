@@ -6,7 +6,7 @@
 | User story | US-11 – Als student kan ik een inschrijving annuleren; een vrijgekomen plaats gaat naar de wachtlijst |
 | Pagina | `/my-subscriptions` |
 | Rol | STUDENT (student.fresh, student.second, student.third) |
-| Omgeving | Team 2 – https://qacademyb.duckdns.org, Chromium (CI) |
+| Omgeving | Team 2 – https://qacademyb.duckdns.org, Chromium, Firefox en WebKit (CI) |
 | Ernst / prioriteit | Hoog / Hoog |
 | Testgeval | `CancelSubscriptionTest.freedSeatGoesToOldestWaitlistedStudent` |
 | Reproduceerbaar | Ja: faalt in elke run, ook bij de retry |
@@ -39,7 +39,7 @@ Received:  WAITLISTED
 Met maar één wachtende (`promotedStudentOnPaidCourseMustPay`) wordt die wel correct doorgeschoven (naar `PENDING_PAYMENT`): het probleem zit dus in de volgorde, niet in het doorschuiven zelf.
 
 ## Bewijs
-- CI: job `chromium / student-certificates`, run 43736940822 en volgende.
+- CI: job `chromium / student-certificates`, gefaald in elke run sinds de test bestaat (o.a. [run #7](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/43905122996) bij PR #5). Ook gereproduceerd in Chromium, Firefox en WebKit in [run #11](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/44043160609) (handmatige run op alle browsers).
 - Trace: artifact `web-traces-chromium-student-certificates-<run>` → `CancelSubscriptionTest-freedSeatGoesToOldestWaitlistedStudent-*.zip`
   (drie contexten: student.fresh, student.second, student.third).
 

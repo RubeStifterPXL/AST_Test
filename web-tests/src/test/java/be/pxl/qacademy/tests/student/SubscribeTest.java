@@ -19,7 +19,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("student")
 @Tag("US-08")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.FLOR)
 @DisplayName("US-08 Inschrijven voor een betaalde en een gratis cursus")
 class SubscribeTest extends BaseUiTest {
 

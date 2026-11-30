@@ -23,7 +23,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("certificates")
 @Tag("US-12")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.GIJS)
 @DisplayName("US-12 Certificaatregels: geslaagd beslist, uniek nummer, eigen PDF per cursus")
 class CertificateRulesTest extends BaseUiTest {
 

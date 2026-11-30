@@ -24,7 +24,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("student")
 @Tag("US-09")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.FLOR)
 @DisplayName("US-09 Eigen inschrijvingen, aanwezigheden en resultaten bekijken")
 class MyOverviewTest extends BaseUiTest {
 

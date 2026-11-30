@@ -19,7 +19,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 /**
  * US-08 (tweede aanpak): Als student schrijf ik me in voor een cursus (betaalde en gratis).
  *
- * <p>Andere invalshoek dan {@link SubscribeTest}: de volledige gebruikersreis zonder één
+ * <p>Andere invalshoek dan {@link SubscribeJourneyTest}: de volledige gebruikersreis zonder één
  * rechtstreekse URL. De student zoekt in de catalogus, opent de kaart, schrijft in en gaat via
  * de navbar naar zijn inschrijvingen. Daarnaast controleert deze test wat er op het item staat
  * (titel en link terug naar de cursus) en wat er gebeurt als een anonieme bezoeker wil
@@ -27,7 +27,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("student")
 @Tag("US-08")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.GIJS)
 @DisplayName("US-08 Inschrijven als gebruikersreis: catalogus -> detail -> My subscriptions")
 class SubscribeJourneyTest extends BaseUiTest {
 

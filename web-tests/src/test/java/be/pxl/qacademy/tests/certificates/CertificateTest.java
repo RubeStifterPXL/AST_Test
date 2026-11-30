@@ -21,7 +21,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("certificates")
 @Tag("US-12")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.RUBE)
 @DisplayName("US-12 Certificaat bekijken en downloaden als PDF")
 class CertificateTest extends BaseUiTest {
 

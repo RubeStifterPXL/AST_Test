@@ -6,7 +6,7 @@
 | User story | US-11 – Als student kan ik een inschrijving annuleren (API US-06: "Any status except CANCELLED can be cancelled") |
 | Pagina | `/my-subscriptions` |
 | Rol | STUDENT (student.fresh) |
-| Omgeving | Team 2 – https://qacademyb.duckdns.org, Chromium (CI) |
+| Omgeving | Team 2 – https://qacademyb.duckdns.org, Chromium, Firefox en WebKit (CI) |
 | Ernst / prioriteit | Middel / Middel |
 | Testgeval | `CancelSubscriptionTest.cancelPendingPayment` |
 | Reproduceerbaar | Ja: faalt in elke run, ook bij de retry |
@@ -35,7 +35,7 @@ In de broncode van de frontend (`my-subscriptions`): de knop wordt enkel gerende
 `status === 'CONFIRMED' || status === 'WAITLISTED'`.
 
 ## Bewijs
-- CI: job `chromium / student-certificates`.
+- CI: job `chromium / student-certificates`, gefaald in elke run sinds de test bestaat (o.a. [run #7](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/43905122996) bij PR #5). Ook gereproduceerd in Chromium, Firefox en WebKit in [run #11](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/44043160609) (handmatige run op alle browsers).
 - Screenshot: artifact `web-traces-chromium-student-certificates-<run>` → `CancelSubscriptionTest-cancelPendingPayment-*.png`.
 - Via de API werkt annuleren wel: `DELETE /api/subscriptions/<id>` → 204 (getest in PE1, TC11).
 

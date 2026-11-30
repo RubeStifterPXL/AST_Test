@@ -74,35 +74,44 @@ src/test/java/be/pxl/qacademy/
 
 ## User stories en tests
 
-Elke testklasse heeft `@Tag("US-xx")`, een `@Tag` per epic en `@Author`. Zeven stories hebben een tweede testklasse met een andere aanpak (andere invalshoek, techniek of randgevallen), zodat er 24 klasse-story-combinaties zijn: genoeg voor 3 x 8 eigen stories (overlap is toegelaten zolang elk zijn eigen test schrijft). Het team verdeelt de klassen: vervang `Authors.TO_ASSIGN` door je naam en commit dat **vanuit je eigen account**, zodat de git-historiek en de annotatie hetzelfde zeggen.
+Elke testklasse heeft `@Tag("US-xx")`, een `@Tag` per epic en `@Author`. Zeven stories hebben een tweede testklasse met een andere aanpak (andere invalshoek, techniek of randgevallen), zodat er 24 klasse-story-combinaties zijn: genoeg voor 3 x 8 eigen stories (overlap is toegelaten zolang elk zijn eigen test schrijft). Elk teamlid heeft zijn eigen klassen met `@Author` op zijn naam gecommit **vanuit zijn eigen GitHub-account** (één commit per story), zodat de git-historiek en de annotatie hetzelfde zeggen. De E2E-test is van het hele team (`Authors.TEAM`).
 
 | US | Story | Testklasse | Tests | Auteur |
 |---|---|---|---|---|
-| US-01 | Gepubliceerde cursussen bekijken | `catalog/CatalogBrowseTest` | 6 | |
-| US-02 | Filteren (zoekterm, prijs, gratis, leeftijd, upcoming, combinaties, grenswaarden) | `catalog/CatalogFilterTest` | 16 | |
-| US-02 | Filteren: grenswaarden rond 100 EUR en orakel UI = API (2e aanpak) | `catalog/CatalogFilterConsistencyTest` | 13 | |
-| US-03 | Bladeren door de pagina's | `catalog/CatalogPaginationTest` | 5 | |
-| US-04 | Cursusdetail met modules | `catalog/CourseDetailTest` | 7 | |
-| US-05 | Inloggen en uitloggen (geldig/ongeldig) | `auth/LoginLogoutTest` | 4 | |
-| US-05 | Sessiegedrag: elke rol, deep link na login, echt uitgelogd (2e aanpak) | `auth/LoginSessionTest` | 9 | |
-| US-06 | Student: geen admin/instructor-toegang (ook rechtstreekse URL's) | `auth/StudentAuthorizationTest` | 12 | |
-| US-06 | Rollenmatrix: exact de toegelaten navigatielinks per rol (2e aanpak) | `auth/RoleNavigationMatrixTest` | 7 | |
-| US-07 | Instructor: geen admin-toegang | `auth/InstructorAuthorizationTest` | 8 | |
-| US-08 | Inschrijven: gratis en betaald (+ betalen) | `student/SubscribeTest` | 5 | |
-| US-08 | Inschrijven als gebruikersreis, zonder rechtstreekse URL's (2e aanpak) | `student/SubscribeJourneyTest` | 4 | |
-| US-09 | Eigen inschrijvingen, aanwezigheden, resultaten | `student/MyOverviewTest` | 5 | |
-| US-10 | Volle cursus: HARD_CAP en WAITLIST | `student/CapacityTest` | 4 | |
-| US-10 | Capaciteit in volgorde (max-1, max, max+1) en vrijgekomen plaats, alles via UI (2e aanpak) | `student/CapacityBoundaryTest` | 4 | |
-| US-11 | Annuleren en doorschuiven wachtlijst | `student/CancelSubscriptionTest` | 5 | |
-| US-12 | Certificaat bekijken en PDF downloaden | `certificates/CertificateTest` | 6 | |
-| US-12 | Certificaatregels: 'geslaagd' beslist, uniek nummer, eigen PDF (2e aanpak) | `certificates/CertificateRulesTest` | 4 | |
-| US-13 | My courses: enkel toegewezen cursussen | `instructor/MyCoursesTest` | 4 | |
-| US-14 | Inschrijvingen zonder e-mailadressen | `instructor/InstructorEnrollmentsTest` | 4 | |
-| US-15 | Aanwezigheid en resultaten, enkel eigen cursus | `instructor/InstructorAttendanceAndResultsTest` | 7 | |
-| US-16 | Cursussen en modules beheren | `admin/AdminCourseManagementTest` | 9 | |
-| US-16 | Effect van admin-acties op de publieke catalogus (2e aanpak) | `admin/AdminCourseLifecycleTest` | 4 | |
-| US-17 | Locaties en gebruikers beheren | `admin/AdminLocationTest`, `admin/AdminUserTest` | 5 + 7 | |
+| US-01 | Gepubliceerde cursussen bekijken | `catalog/CatalogBrowseTest` | 6 | Rube Stifter |
+| US-02 | Filteren (zoekterm, prijs, gratis, leeftijd, upcoming, combinaties, grenswaarden) | `catalog/CatalogFilterTest` | 16 | Rube Stifter |
+| US-02 | Filteren: grenswaarden rond 100 EUR en orakel UI = API (2e aanpak) | `catalog/CatalogFilterConsistencyTest` | 13 | Gijs Colson |
+| US-03 | Bladeren door de pagina's | `catalog/CatalogPaginationTest` | 5 | Rube Stifter |
+| US-04 | Cursusdetail met modules | `catalog/CourseDetailTest` | 7 | Rube Stifter |
+| US-05 | Inloggen en uitloggen (geldig/ongeldig) | `auth/LoginLogoutTest` | 4 | Rube Stifter |
+| US-05 | Sessiegedrag: elke rol, deep link na login, echt uitgelogd (2e aanpak) | `auth/LoginSessionTest` | 9 | Gijs Colson |
+| US-06 | Student: geen admin/instructor-toegang (ook rechtstreekse URL's) | `auth/StudentAuthorizationTest` | 12 | Rube Stifter |
+| US-06 | Rollenmatrix: exact de toegelaten navigatielinks per rol (2e aanpak) | `auth/RoleNavigationMatrixTest` | 7 | Gijs Colson |
+| US-07 | Instructor: geen admin-toegang | `auth/InstructorAuthorizationTest` | 8 | Rube Stifter |
+| US-08 | Inschrijven: gratis en betaald (+ betalen) | `student/SubscribeTest` | 5 | Flor Martens |
+| US-08 | Inschrijven als gebruikersreis, zonder rechtstreekse URL's (2e aanpak) | `student/SubscribeJourneyTest` | 4 | Gijs Colson |
+| US-09 | Eigen inschrijvingen, aanwezigheden, resultaten | `student/MyOverviewTest` | 5 | Flor Martens |
+| US-10 | Volle cursus: HARD_CAP en WAITLIST | `student/CapacityTest` | 4 | Flor Martens |
+| US-10 | Capaciteit in volgorde (max-1, max, max+1) en vrijgekomen plaats, alles via UI (2e aanpak) | `student/CapacityBoundaryTest` | 4 | Gijs Colson |
+| US-11 | Annuleren en doorschuiven wachtlijst | `student/CancelSubscriptionTest` | 5 | Flor Martens |
+| US-12 | Certificaat bekijken en PDF downloaden | `certificates/CertificateTest` | 6 | Rube Stifter |
+| US-12 | Certificaatregels: 'geslaagd' beslist, uniek nummer, eigen PDF (2e aanpak) | `certificates/CertificateRulesTest` | 4 | Gijs Colson |
+| US-13 | My courses: enkel toegewezen cursussen | `instructor/MyCoursesTest` | 4 | Flor Martens |
+| US-14 | Inschrijvingen zonder e-mailadressen | `instructor/InstructorEnrollmentsTest` | 4 | Flor Martens |
+| US-15 | Aanwezigheid en resultaten, enkel eigen cursus | `instructor/InstructorAttendanceAndResultsTest` | 7 | Flor Martens |
+| US-16 | Cursussen en modules beheren | `admin/AdminCourseManagementTest` | 9 | Gijs Colson |
+| US-16 | Effect van admin-acties op de publieke catalogus (2e aanpak) | `admin/AdminCourseLifecycleTest` | 4 | Flor Martens |
+| US-17 | Locaties en gebruikers beheren | `admin/AdminLocationTest`, `admin/AdminUserTest` | 5 + 7 | Gijs Colson |
 | E2E | Levenscyclus cursus (2 modules, max 2, inschrijven, aanwezigheid, resultaat, certificaat) | `e2e/CourseLifecycleE2ETest` | 1 (7 stappen) | Team |
+
+Verdeling per teamlid (elk minstens 8 eigen user stories):
+
+| Teamlid | User stories | Klassen |
+|---|---|---|
+| Rube Stifter | US-01, 02, 03, 04, 05, 06, 07, 12 | 8 |
+| Flor Martens | US-08, 09, 10, 11, 13, 14, 15, 16 | 8 |
+| Gijs Colson | US-02, 05, 06, 08, 10, 12, 16, 17 | 9 |
+| Team | E2E | 1 |
 
 Autorisatie per rol wordt systematisch getest: per rol de navbar, rechtstreekse URL's naar elke admin-, instructor- en studentpagina (geparametriseerd) en de controle dat de juiste rol wél binnen kan.
 
@@ -117,9 +126,19 @@ Een test faalt alleen door een bug in de toepassing. Elke rode test heeft een bu
 | `CancelSubscriptionTest.freedSeatGoesToOldestWaitlistedStudent` | [WEB-BUG-03](../bug-reports/web/WEB-BUG-03-waitlist-promotes-newest-student.md) |
 | `CancelSubscriptionTest.cancelPendingPayment` | [WEB-BUG-04](../bug-reports/web/WEB-BUG-04-no-cancel-button-for-pending-payment.md) |
 
+In de run op alle browsers ([run #11](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/44043160609), Chromium, Firefox en WebKit, 3 x 165 tests) falen in elke browser exact deze 5 tests en geen andere: de bugs zijn reproduceerbaar en niet browsergebonden.
+
+### Flaky tests (onderzocht)
+
+Een test die pas na de retry slaagt, staat in de job summary onder "Flaky tests" en wordt hier onderzocht.
+
+| Run | Browser / shard | Test | Fout bij eerste poging | Oorzaak | Conclusie |
+|---|---|---|---|---|---|
+| [#11](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/44043160609) | firefox / catalog-auth-admin | `CatalogPaginationTest.pagesSplitTheResultWithoutOverlap` | `TimeoutError` op `catalog.apply()` (regel 48): geen antwoord van `GET /api/public/courses` binnen de timeout | Omgeving: 9 jobs (3 browsers x 3 shards) liepen tegelijk tegen dezelfde QAcademy-server; de catalogus-API antwoordde te traag. De testdata is uniek per run (eigen prefix), dus geen interferentie tussen tests. | Geen fout in de test of de SUT-logica; slaagde bij de retry en in elke andere run (Chromium, WebKit, alle PR-runs). Geen aanpassing. Komt het terug, dan de timeout van `apply()` verhogen of de matrix met `max-parallel` beperken. |
+
 ## Tonen dat een test iets controleert
 
-Branch `experiment/mutation-check` verandert in 5 tests bewust de verwachte waarde (catalogusfilter, PDF-inhoud, aanwezigheid, autorisatie, E2E-certificaat). Die 5 tests worden daar rood; alle andere uitkomsten blijven gelijk. Die branch wordt **niet** gemerged.
+Branch `experiment/mutation-check` verandert in 5 tests bewust de verwachte waarde (catalogusfilter, PDF-inhoud, aanwezigheid, autorisatie, E2E-certificaat). Die 5 tests worden daar rood; alle andere uitkomsten blijven gelijk (bewijs: [run #12](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/44046182562): 10 rode tests = deze 5 + de 5 gekende bugs). Die branch wordt **niet** gemerged.
 
 ## Probleemoplossing
 

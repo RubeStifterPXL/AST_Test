@@ -19,7 +19,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("catalog")
 @Tag("US-01")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.RUBE)
 @DisplayName("US-01 Gepubliceerde cursussen bekijken")
 class CatalogBrowseTest extends BaseUiTest {
 

@@ -27,7 +27,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("auth")
 @Tag("US-05")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.GIJS)
 @DisplayName("US-05 Sessiegedrag: elke rol, deep link na login, echt uitgelogd")
 class LoginSessionTest extends BaseUiTest {
 

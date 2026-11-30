@@ -21,7 +21,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("catalog")
 @Tag("US-04")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.RUBE)
 @DisplayName("US-04 Cursusdetail met modules")
 class CourseDetailTest extends BaseUiTest {
 

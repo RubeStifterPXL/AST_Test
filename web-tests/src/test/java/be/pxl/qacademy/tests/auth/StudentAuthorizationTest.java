@@ -23,7 +23,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("auth")
 @Tag("US-06")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.RUBE)
 @DisplayName("US-06 Student heeft geen toegang tot admin- en instructorfuncties")
 class StudentAuthorizationTest extends BaseUiTest {
 

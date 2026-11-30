@@ -23,7 +23,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @Tag("instructor")
 @Tag("US-13")
-@Author(Authors.TO_ASSIGN)
+@Author(Authors.FLOR)
 @DisplayName("US-13 My courses toont enkel toegewezen cursussen")
 class MyCoursesTest extends BaseUiTest {
 

@@ -6,7 +6,7 @@
 | User story | US-01 – Als bezoeker bekijk ik de gepubliceerde cursussen |
 | Pagina | Catalogus `/` (data-testid `course-list-page`) |
 | Rol | Anonieme bezoeker |
-| Omgeving | Team 2 – https://qacademyb.duckdns.org, Chromium (CI) |
+| Omgeving | Team 2 – https://qacademyb.duckdns.org, Chromium, Firefox en WebKit (CI) |
 | Ernst / prioriteit | Hoog / Hoog |
 | Testgevallen | `CatalogBrowseTest.draftCourseIsNotListed`, `CatalogBrowseTest.cancelledCourseIsNotListed` |
 | Reproduceerbaar | Ja: faalt in elke CI-run, ook bij de automatische retry (2/2 pogingen) |
@@ -39,7 +39,7 @@ Received: 1
 Ook in de seed-data zichtbaar: de demo-cursus **"Security Testing Essentials (draft)"** (status `DRAFT`) staat in de publieke catalogus.
 
 ## Bewijs
-- CI: workflow *Web tests (Playwright)*, job `chromium / catalog-auth-admin`, gefaald in elke run sinds de eerste (o.a. run 43736030984).
+- CI: workflow *Web tests (Playwright)*, job `chromium / catalog-auth-admin`, gefaald in elke run sinds de test bestaat (o.a. [run #7](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/43905122996) bij PR #5). Ook gereproduceerd in Chromium, Firefox en WebKit in [run #11](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/44043160609) (handmatige run op alle browsers).
 - Trace + screenshot: artifact `web-traces-chromium-catalog-auth-admin-<run>` → `CatalogBrowseTest-draftCourseIsNotListed-*.zip`
   (openen met `npx playwright show-trace <zip>` of op https://trace.playwright.dev).
 - Rechtstreeks: `GET /api/public/courses?q=<titel>` geeft de DRAFT-cursus terug.

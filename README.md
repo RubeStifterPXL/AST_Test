@@ -1,7 +1,7 @@
 # QAcademy Test Automation Suite - team 2
 
-[![API tests](https://github.com/RubeStifterPXL/AST_Test/actions/workflows/api-tests.yml/badge.svg)](https://github.com/RubeStifterPXL/AST_Test/actions/workflows/api-tests.yml)
-[![Web tests](https://github.com/RubeStifterPXL/AST_Test/actions/workflows/web-tests.yml/badge.svg)](https://github.com/RubeStifterPXL/AST_Test/actions/workflows/web-tests.yml)
+[![API tests](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/workflows/api-tests.yml/badge.svg)](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/workflows/api-tests.yml)
+[![Web tests](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/workflows/web-tests.yml/badge.svg)](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/workflows/web-tests.yml)
 
 Volledige testautomatisatie (TAS) voor **QAcademy**, het cursusplatform van team 2 (`https://qacademyb.duckdns.org`):
 Angular-frontend, Spring Boot REST API, PostgreSQL en Keycloak.
