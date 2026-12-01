@@ -3,6 +3,7 @@
 [![API tests](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/workflows/api-tests.yml/badge.svg)](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/workflows/api-tests.yml)
 [![Web tests](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/workflows/web-tests.yml/badge.svg)](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/workflows/web-tests.yml)
 [![Mobile tests](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/workflows/mobile-tests.yml/badge.svg)](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/workflows/mobile-tests.yml)
+[![Full test suite](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/workflows/full-suite.yml/badge.svg)](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/workflows/full-suite.yml)
 
 Volledige testautomatisatie (TAS) voor **QAcademy**, het cursusplatform van team 2 (`https://qacademyb.duckdns.org`):
 Angular-frontend, Android-app (Jetpack Compose), Spring Boot REST API, PostgreSQL en Keycloak.
@@ -18,7 +19,9 @@ Team: Gijs Colson, Flor Martens, Rube Stifter.
 ├── .github/workflows/
 │   ├── api-tests.yml             Newman, push op main/PR op api-tests/** + manueel
 │   ├── web-tests.yml             Playwright, push op main/PR op web-tests/** + manueel
-│   └── mobile-tests.yml          Appium + emulator, PR op mobile-tests/** + manueel
+│   ├── mobile-tests.yml          Appium + emulator, PR op mobile-tests/** + manueel
+│   └── full-suite.yml            API -> web -> mobiel in één run + gecombineerd Allure-rapport
+├── .github/scripts/              redact_secrets.py (geheimen uit rapporten), allure_bugs.py (bugkoppeling)
 ├── api-tests/                    PE1: Postman-collectie, testplan, logboek (Node/Newman)   -> api-tests/README.md
 ├── web-tests/                    PE2: Playwright for Java (Maven)                          -> web-tests/README.md
 ├── mobile-tests/                 PE3: Appium + Cucumber (Maven), APK in apk/               -> mobile-tests/README.md
@@ -35,19 +38,43 @@ Team: Gijs Colson, Flor Martens, Rube Stifter.
 | Web | JDK 21+ (Maven niet nodig: Maven Wrapper) | `cd web-tests && cp .env.example .env` (QA_PASSWORD invullen), `./mvnw exec:java@install-browsers`, `./mvnw test` (Windows: `mvnw ...`) |
 | Mobiel | JDK 21+, Node 20+, Android SDK met emulator (AVD), Appium 3 + UiAutomator2-driver | emulator en `appium` starten, dan `cd mobile-tests && cp .env.example .env` (QA_PASSWORD invullen), `./mvnw test` of één story: `./mvnw test -Dtags=@M13`. Details: [mobile-tests/README.md](mobile-tests/README.md) |
 
+## Uitvoering: welke tests draaien wanneer?
+
+| Wanneer | Wat | Duur (±) | Waarom |
+|---|---|---|---|
+| Elke PR en elke push op `main` die een testmap wijzigt | **smoke** van die laag: API (setup, cursusdetail, rollen, inschrijven + betalen, opruimen), web (7 tests met `@Tag("smoke")`, Chromium), mobiel (6 scenario's met `@smoke`, emulator) | 1 / 4 / 15 min | snelle feedback op het kritieke pad; bewust zonder tests met gekende bugs, dus een rode smoke = iets nieuws |
+| Manueel per laag (*Actions → API/Web/Mobile tests → Run workflow*) | standaard de **volledige** suite van die laag (keuze smoke/full, server, browsers, tags) | 2 / 15 / 30 min | een laag grondig testen na een wijziging |
+| Manueel: *Actions → Full test suite → Run workflow* | **API → web → mobiel** na elkaar, daarna één gecombineerd Allure-rapport | ±50 min | vóór een release of demo; dit zijn de runs voor de eindrapportering |
+
+Smoke lokaal: `SUITE=smoke npm test` (API), `./mvnw test -Dgroups=smoke` (web), `./mvnw test -Dtags=@smoke` (mobiel).
+
+## Rapporten en resultaten
+
+- Elke run maakt een **Allure-rapport** als één HTML-bestand (artifact `allure-report-...`, downloaden en openen in de browser, geen server nodig). *Full test suite* maakt er één over de drie lagen: `allure-report-full-suite-<nr>`.
+- Elke rode test die een gekende bug aantoont, linkt naar zijn bugrapport in [`bug-reports/`](bug-reports/) (`@Issue("WEB-BUG-01")`, tag `@issue=MOB-BUG-01`, `// @allure.link.issue=BUG-01` in Postman). De foutmelding begint dan met `[ID] titel van de bug`, en Allure deelt elke rode test in bij **Gekende bug in de app** of **Onverwacht rood** (tabblad *Categories*). Zo is elke fout te begrijpen zonder de code te openen.
+- De job summary van *Full test suite* toont per laag de totalen en elke rode test met zijn oorzaak.
+- **Geen wachtwoorden of tokens in de artifacts**: GitHub maskeert secrets enkel in de logs. Vóór het publiceren haalt `.github/scripts/redact_secrets.py` het wachtwoord (ook gecodeerd) en elke JWT uit alle rapporten, en de webtests nemen in CI geen Playwright-traces op (die bevatten ingetypte wachtwoorden). Bij falen blijven screenshots bewaard.
+
+### Runs voor de eindrapportering
+
+| Run | Datum | Resultaat | Rapport |
+|---|---|---|---|
+| _nog te starten via Full test suite_ | | | |
+
 ## CI (GitHub Actions)
 
 | | API tests | Web tests | Mobile tests |
 |---|---|---|---|
-| Triggers | push op `main` en PR die `api-tests/**` wijzigt, *Run workflow* | push op `main` en PR die `web-tests/**` wijzigt, *Run workflow* (browser + server kiezen; `all` = Chromium, Firefox en WebKit) | PR die `mobile-tests/**` wijzigt, *Run workflow* (Cucumber-tags + server kiezen). Geen push-trigger: een emulatorrun kost ±25 min |
+| Triggers | push op `main` en PR die `api-tests/**` wijzigt (smoke), *Run workflow* (standaard full) | push op `main` en PR die `web-tests/**` wijzigt (smoke), *Run workflow* (standaard full; browser + server kiezen; `all` = Chromium, Firefox en WebKit) | PR die `mobile-tests/**` wijzigt (smoke), *Run workflow* (standaard full; of eigen Cucumber-tags). Geen push-trigger: een emulatorrun kost ±15-30 min |
 | Omgeving | Node 20 | JDK 21, Playwright-browsers | Android 14-emulator (API 34, Pixel 6, KVM) + Appium 3 op de runner |
-| Parallel | 1 job | browser-matrix (Chromium, Firefox, WebKit) x 3 shards per JUnit-tag | 1 job (één emulator; scenario's na elkaar) |
+| Parallel | 1 job | full: browser-matrix x 3 shards per JUnit-tag; smoke: 1 job | 1 job (één emulator; scenario's na elkaar) |
 | Retries | - | max 1 (`-Dretries=1`); een test die pas na een retry slaagt staat als **flaky** in de samenvatting | - |
 | Faalt bij | falende assertie | falende test (`mvn` exit code) | falend scenario (`mvn` exit code) |
-| Rapport (altijd) | `newman-report-<nr>`: HTML, JUnit, JSON | `web-report-<browser>-<shard>-<nr>`: HTML (surefire), JUnit-XML; `web-traces-...`: Playwright-traces + screenshots van gefaalde tests | `mobile-report-<nr>`: Cucumber HTML/JSON, JUnit-XML, Appium-log; `mobile-failures-<nr>`: screenshot + page source per gefaald scenario |
+| Allure-rapport (altijd) | `allure-report-api-<nr>` | `allure-report-web-<nr>` (alle browsers en shards samen) | `allure-report-mobile-<nr>` |
+| Ruwe rapporten (altijd) | `newman-report-<nr>`: HTML, JUnit, JSON | `web-report-<browser>-<shard>-<nr>`: HTML (surefire), JUnit-XML; `web-screenshots-...`: screenshots van gefaalde tests | `mobile-report-<nr>`: Cucumber HTML/JSON, JUnit-XML, Appium-log; `mobile-failures-<nr>`: screenshot + page source per gefaald scenario |
 | Samenvatting | tabel per run in de job summary | tabel per job: totalen, gefaalde tests, flaky tests | tabel per run: totalen, per user story, gefaalde scenario's met stap en fout |
 
-De drie workflows delen de concurrency-groep `qacademy-environment`: ze draaien nooit tegelijk tegen dezelfde omgeving (de API-suite reset aan het einde de testdata van het team; de web- en mobiele tests maken hun eigen cursussen en ruimen ze op).
+De drie workflows delen de concurrency-groep `qacademy-environment`: ze draaien nooit tegelijk tegen dezelfde omgeving (de API-suite reset aan het einde de testdata van het team; de web- en mobiele tests maken hun eigen cursussen en ruimen ze op). Kanttekening: GitHub houdt per groep maar één run in de wachtrij; starten er drie tegelijk (een PR die alle drie de mappen wijzigt), dan wordt de middelste geannuleerd. Start ze dan opnieuw, of gebruik *Full test suite*, die ze na elkaar draait.
 
 ### Geheimen en variabelen
 
@@ -58,7 +85,6 @@ Geen wachtwoorden, tokens of IP's in de repository. Instellen in *Settings → S
 | `QA_PASSWORD` | secret | ja | wachtwoord van de testgebruikers |
 | `QA_BASE_URL` | variable | nee | standaard `https://qacademyb.duckdns.org` |
 | `QA_KEYCLOAK_URL` | variable | nee | standaard `https://qacademy-auth.duckdns.org` |
-| `MOBILE_TAGS` | variable | nee | beperkt een PR-run van de mobiele suite, bv. `@M10 or @M27` (standaard: alles behalve `@wip`) |
 
 `.gitignore` sluit `target/`, `node_modules/`, rapporten, traces, screenshots, `.auth/` en `.env` uit.
 

@@ -8,6 +8,7 @@ Functionaliteit: M9 - Zoeken op tekst
     Gegeven er is een gepubliceerde cursus "de Kiwi-cursus" met het label "Zoek Kiwi"
     En er is een gepubliceerde cursus "de Mango-cursus" met het label "Zoek Mango"
 
+  @smoke
   Scenario: Zoeken met de knop toont enkel de overeenkomende cursus
     Gegeven ik bekijk de catalogus als gast
     Als ik in de catalogus zoek op het label "Zoek Kiwi"

@@ -6,6 +6,7 @@ Functionaliteit: M5 - Catalogus bekijken als gast
   Achtergrond:
     Gegeven er is een gepubliceerde cursus "de gastcursus" met 2 modules
 
+  @smoke
   Scenario: Een gast ziet de catalogus en een Log in-knop bovenaan
     Gegeven de app staat op het loginscherm
     Als ik de catalogus open als gast

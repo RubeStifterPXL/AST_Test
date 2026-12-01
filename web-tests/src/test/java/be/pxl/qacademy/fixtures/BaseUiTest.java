@@ -11,6 +11,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Tracing;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
+import io.qameta.allure.Allure;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.ByteArrayInputStream;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -32,7 +34,8 @@ import java.util.Map;
  *   <li>{@link #pageAs(TestUser)} geeft een pagina die al ingelogd is als die rol (fixture).</li>
  *   <li>{@link #anonymousPage()} geeft een pagina zonder login.</li>
  *   <li>{@link #data} ruimt na elke test zijn eigen testdata op, {@link #classData} na de klasse.</li>
- *   <li>Bij falen: trace (.zip) en screenshot per context in target/artifacts (zie {@link FailureArtifacts}).</li>
+ *   <li>Bij falen: screenshot per context in target/artifacts en in het Allure-rapport, plus een trace (.zip)
+ *       tenzij TRACES=false (CI), zie {@link FailureArtifacts}.</li>
  * </ul>
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -82,7 +85,9 @@ public abstract class BaseUiTest {
     private Page newPage(String label, Browser.NewContextOptions options) {
         BrowserContext context = browser.newContext(options);
         context.setDefaultTimeout(Config.timeoutMs());
-        context.tracing().start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true).setSources(true));
+        if (Config.traces()) {
+            context.tracing().start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true).setSources(true));
+        }
         contexts.put(label + "-" + contexts.size(), context);
         return context.newPage();
     }
@@ -109,9 +114,15 @@ public abstract class BaseUiTest {
             try {
                 if (failed) {
                     for (Page page : context.pages()) {
-                        page.screenshot(new Page.ScreenshotOptions().setFullPage(true)
+                        byte[] png = page.screenshot(new Page.ScreenshotOptions().setFullPage(true)
                                 .setPath(dir.resolve("screenshots").resolve(testName + "-" + label + ".png")));
+                        // Ook in het Allure-rapport, bij de gefaalde test
+                        Allure.addAttachment("Screenshot " + label, "image/png",
+                                new ByteArrayInputStream(png), "png");
                     }
+                }
+                if (!Config.traces()) {
+                    continue;
                 }
                 if (failed || Config.traceAlways()) {
                     context.tracing().stop(new Tracing.StopOptions()

@@ -6,6 +6,7 @@ import be.pxl.qacademy.fixtures.BaseUiTest;
 import be.pxl.qacademy.pages.CatalogPage;
 import be.pxl.qacademy.support.Author;
 import be.pxl.qacademy.support.Authors;
+import io.qameta.allure.Issue;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -34,6 +35,7 @@ class CatalogBrowseTest extends BaseUiTest {
     }
 
     @Test
+    @Tag("smoke")
     @DisplayName("Een eigen gepubliceerde cursus verschijnt met titel en prijs")
     void ownPublishedCourseIsListedWithPrice() {
         TestCourse course = aCourse().titled("Published").price("149.50").create();
@@ -57,6 +59,7 @@ class CatalogBrowseTest extends BaseUiTest {
     }
 
     @Test
+    @Issue("WEB-BUG-01")
     @DisplayName("Een DRAFT-cursus staat niet in de publieke catalogus")
     void draftCourseIsNotListed() {
         TestCourse draft = aCourse().titled("Draft").draft().create();
@@ -69,6 +72,7 @@ class CatalogBrowseTest extends BaseUiTest {
     }
 
     @Test
+    @Issue("WEB-BUG-01")
     @DisplayName("Een geannuleerde cursus staat niet in de publieke catalogus")
     void cancelledCourseIsNotListed() {
         TestCourse course = aCourse().titled("Cancelled").create();

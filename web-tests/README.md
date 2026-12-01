@@ -42,6 +42,7 @@ Alles via omgevingsvariabelen (CI: GitHub secrets/variables) of `web-tests/.env`
 | `HEADLESS` / `SLOW_MO_MS` | `true` / `0` | debuggen |
 | `TIMEOUT_MS` | `15000` | timeout voor acties en asserties |
 | `TRACE_ALWAYS` | `false` | ook traces van geslaagde tests bewaren |
+| `TRACES` | `true` | Playwright-traces opnemen; staat in CI op `false` (een trace bevat ingetypte wachtwoorden en Bearer-tokens). Screenshots van gefaalde tests blijven, ook in het Allure-rapport |
 | `USER_ADMIN`, `USER_INSTRUCTOR`, `USER_STUDENT_1..3` | testgebruikers uit de opdracht | andere accounts gebruiken |
 
 ## Structuur en design patterns

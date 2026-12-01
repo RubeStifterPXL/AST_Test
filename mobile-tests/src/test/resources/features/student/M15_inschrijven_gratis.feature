@@ -3,6 +3,7 @@
 Functionaliteit: M15 - Inschrijven voor een gratis cursus
   Als student wil ik me inschrijven voor een gratis cursus.
 
+  @smoke
   Scenario: Subscribe bevestigt meteen, de knop verdwijnt en de cursus staat onder My courses
     Gegeven er is een gepubliceerde cursus "de gratis cursus" met 1 module
     En ik ben ingelogd als "student"

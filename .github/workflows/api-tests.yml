@@ -1,7 +1,10 @@
 name: API tests (Postman / Newman)
 
+# Triggers (gemotiveerd):
+# - push op main en PR die api-tests/** wijzigt: SMOKE-suite (setup, kritiek pad, opruimen; ±1 min).
+# - workflow_dispatch: manueel, standaard de VOLLEDIGE suite (keuze smoke/full en server).
+# - workflow_call: aangeroepen door full-suite.yml (API -> web -> mobiel in één run).
 on:
-  # push enkel op main; feature-branches lopen via de pull request (geen dubbele runs)
   push:
     branches: [main]
     paths:
@@ -14,6 +17,12 @@ on:
       - ".github/workflows/api-tests.yml"
   workflow_dispatch:
     inputs:
+      suite:
+        description: "Welke suite?"
+        required: true
+        default: "full"
+        type: choice
+        options: [full, smoke]
       base_url:
         description: "Tegen welke server testen? (standaard: team 2)"
         required: true
@@ -22,8 +31,16 @@ on:
         options:
           - "https://qacademyb.duckdns.org"
           - "https://qacademya.duckdns.org"
+  workflow_call:
+    inputs:
+      suite:
+        type: string
+        default: "full"
+      base_url:
+        type: string
+        default: ""
 
-# Nooit tegelijk met de web-tests: C1 (reset-test-data) wist alle inschrijvingen van het team.
+# Nooit tegelijk met de web- of mobiele tests: C1 (reset-test-data) wist alle inschrijvingen van het team.
 concurrency:
   group: qacademy-environment
   cancel-in-progress: false
@@ -33,7 +50,7 @@ permissions:
 
 jobs:
   newman:
-    name: Run QAcademy API tests
+    name: Run QAcademy API tests (${{ inputs.suite || 'smoke' }})
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
@@ -43,6 +60,8 @@ jobs:
       BASE_URL: ${{ inputs.base_url || vars.QA_BASE_URL || 'https://qacademyb.duckdns.org' }}
       KEYCLOAK_URL: ${{ vars.QA_KEYCLOAK_URL || 'https://qacademy-auth.duckdns.org' }}
       QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+      # push/PR = smoke, manueel of via full-suite = de gekozen suite
+      SUITE: ${{ inputs.suite || 'smoke' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
@@ -64,21 +83,9 @@ jobs:
       - name: Install Newman and reporters
         run: npm ci
 
-      # Een rode stap omdat een test een bug vindt is normaal en gewenst.
-      - name: Run Postman collection
-        run: >
-          npx newman run postman/qacademy-team2.postman_collection.json
-          --environment postman/qacademy-team2.postman_environment.json
-          --env-var "base_url=$BASE_URL"
-          --env-var "keycloak_url=$KEYCLOAK_URL"
-          --env-var "password=$QA_PASSWORD"
-          --reporters cli,htmlextra,junit,json
-          --reporter-htmlextra-export reports/report.html
-          --reporter-htmlextra-title "QAcademy team 2 - API tests"
-          --reporter-junit-export reports/junit.xml
-          --reporter-json-export reports/newman.json
-          --timeout-request 30000
-          --color on
+      # Zelfde commando als lokaal (run-newman.js). Een rode stap omdat een test een bug vindt is normaal.
+      - name: Run Postman collection (${{ env.SUITE }})
+        run: npm test
 
       - name: Write job summary
         if: always()
@@ -88,20 +95,68 @@ jobs:
             if (!fs.existsSync("reports/newman.json")) { console.log("No Newman report found"); process.exit(0); }
             const run = require("./reports/newman.json").run;
             const a = run.stats.assertions, r = run.stats.requests;
-            let md = "## QAcademy API tests\n\nServer: " + process.env.BASE_URL + "\n\n| Requests | Assertions | Failed assertions |\n|---|---|---|\n";
+            let md = "## QAcademy API tests (" + process.env.SUITE + ")\n\nServer: " + process.env.BASE_URL + "\n\n| Requests | Assertions | Failed assertions |\n|---|---|---|\n";
             md += `| ${r.total} | ${a.total} | ${a.failed} |\n\n`;
             if (run.failures.length) {
               md += "### Failed assertions\n\n| Request | Assertion |\n|---|---|\n";
               run.failures.forEach(f => md += `| ${f.source.name} | ${(f.error.test || f.error.message).replace(/\|/g, "\\|")} |\n`);
             }
+            md += "\nBekende bugs en hun bugrapport: zie het Allure-rapport (artifact `allure-report-api-" + process.env.GITHUB_RUN_NUMBER + "`).\n";
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
           '
+
+      - name: Link failures to bug reports (Allure)
+        if: always()
+        working-directory: .
+        run: |
+          python3 .github/scripts/allure_bugs.py process --layer API \
+            --bugs-url "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/bug-reports" \
+            api-tests/reports/allure-results
+
+      # Artifacts worden niet gemaskeerd zoals logs: wachtwoord en tokens eruit vóór het publiceren
+      - name: Remove secrets from reports
+        if: always()
+        working-directory: .
+        run: python3 .github/scripts/redact_secrets.py api-tests/reports
+
+      - name: Build Allure report
+        if: always()
+        working-directory: .
+        run: |
+          mkdir -p allure-api && cp -r api-tests/reports/allure-results/. allure-api/ 2>/dev/null || true
+          python3 .github/scripts/allure_bugs.py finalize \
+            --env "Laag=API (Postman/Newman)" --env "Suite=${SUITE}" --env "Server=${BASE_URL}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --run-name "${{ github.workflow }} #${{ github.run_number }}" --report-name "QAcademy API tests" allure-api
+          npx --yes allure-commandline@2.46.1 generate --single-file --clean -o api-tests/reports/allure-report allure-api
 
       - name: Publish test report
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: newman-report-${{ github.run_number }}
-          path: api-tests/reports/
+          path: |
+            api-tests/reports/
+            !api-tests/reports/allure-results/
+            !api-tests/reports/allure-report/
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Publish Allure report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: allure-report-api-${{ github.run_number }}
+          path: api-tests/reports/allure-report/
+          if-no-files-found: warn
+          retention-days: 30
+
+      # Ruwe resultaten voor het gecombineerde rapport van full-suite.yml
+      - name: Publish Allure results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: allure-results-api-${{ github.run_number }}
+          path: api-tests/reports/allure-results/
+          if-no-files-found: warn
+          retention-days: 14

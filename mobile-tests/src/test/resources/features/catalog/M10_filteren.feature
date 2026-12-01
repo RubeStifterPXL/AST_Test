@@ -59,6 +59,7 @@ Functionaliteit: M10 - Filteren
     Als ik in de catalogus zoek op het label "Filter"
     Dan staan exact deze cursussen met het label "Filter" in de lijst: gratis, goedkoop, duur, volwassen, voorbij
 
+  @issue=MOB-BUG-01
   Abstract Scenario: Ongeldige waarde toont de foutmelding van de server en de app crasht niet (<veld> = <waarde>)
     Gegeven ik bekijk de catalogus als gast
     Als ik in het filterveld "<veld>" de waarde "<waarde>" invul en toepas

@@ -34,6 +34,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 class AdminCourseManagementTest extends BaseUiTest {
 
     @Test
+    @Tag("smoke")
     @DisplayName("Nieuwe cursus via het formulier: verschijnt als DRAFT in de lijst, niet in de catalogus")
     void createCourseViaForm() {
         String uid = RunId.next();

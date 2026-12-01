@@ -19,6 +19,7 @@
         <jackson.version>2.18.1</jackson.version>
         <pdfbox.version>3.0.3</pdfbox.version>
         <surefire.version>3.5.2</surefire.version>
+        <allure.version>2.35.6</allure.version>
 
         <!-- Aantal herhalingen van een falende test (flakiness detecteren, max 1-2).
              Een test die pas slaagt na een retry staat als "flake" in het rapport. -->
@@ -56,6 +57,13 @@
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
             <version>${pdfbox.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Allure-resultaten (target/allure-results), zie src/test/resources/allure.properties -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-junit5</artifactId>
+            <version>${allure.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

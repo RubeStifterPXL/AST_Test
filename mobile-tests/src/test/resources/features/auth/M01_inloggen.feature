@@ -4,6 +4,7 @@ Functionaliteit: M1 - Inloggen met mijn QAcademy-account
   Als gebruiker wil ik inloggen met mijn account en terechtkomen op het scherm dat bij mijn rol
   past: een student op Catalog, een instructor op My courses, met een passende titel en menu.
 
+  @smoke
   Scenario: Een student komt op Catalog met het studentenmenu
     Gegeven de app staat op het loginscherm
     Als ik inlog als "student"

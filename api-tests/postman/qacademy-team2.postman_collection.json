@@ -429,6 +429,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// @allure.link.issue=BUG-01 (bekende bug: zie bug-reports/api/)",
                   "const j = (() => { try { return pm.response.json(); } catch (e) { return null; } })();",
                   "const L = Array.isArray(j) ? j : ((j && Array.isArray(j.content)) ? j.content : []);",
                   "const cv = n => pm.collectionVariables.get(n);",
@@ -465,6 +466,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// @allure.link.issue=BUG-01 (bekende bug: zie bug-reports/api/)",
                   "const j = (() => { try { return pm.response.json(); } catch (e) { return null; } })();",
                   "const L = Array.isArray(j) ? j : ((j && Array.isArray(j.content)) ? j.content : []);",
                   "const cv = n => pm.collectionVariables.get(n);",
@@ -1432,6 +1434,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// @allure.link.issue=BUG-04 (bekende bug: zie bug-reports/api/)",
                   "const j = (() => { try { return pm.response.json(); } catch (e) { return null; } })();",
                   "const cv = n => pm.collectionVariables.get(n);",
                   "// Hoofdrequest: geldige locatie (roomCapacity 1). loc2 wordt gebruikt door TC05.03-TC05.10,",
@@ -2607,6 +2610,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// @allure.link.issue=BUG-03 (bekende bug: zie bug-reports/api/)",
                   "pm.test(\"Einde voor begin geeft 400\", () => pm.response.to.have.status(400));",
                   "const cases = [[\"Onbekende locatie geeft 400\", \"PUT\", \"/api/admin/courses/{{c_life}}\", {\"title\": \"QA Levenscyclus {{run_id}}\", \"description\": \"Levenscyclus\", \"price\": 30, \"capacityPolicy\": \"HARD_CAP\", \"minAge\": 10, \"locationId\": \"{{unknown_uuid}}\", \"startDateTime\": \"{{start_iso}}\", \"endDateTime\": \"{{end_iso}}\", \"maxSubscribers\": 5, \"instructorIds\": [\"{{id_instructor}}\"]}, 400], [\"minAge 121 geeft 400\", \"PUT\", \"/api/admin/courses/{{c_life}}\", {\"title\": \"QA Levenscyclus {{run_id}}\", \"description\": \"Levenscyclus\", \"price\": 30, \"capacityPolicy\": \"HARD_CAP\", \"minAge\": 121, \"locationId\": \"{{loc_id}}\", \"startDateTime\": \"{{start_iso}}\", \"endDateTime\": \"{{end_iso}}\", \"maxSubscribers\": 5, \"instructorIds\": [\"{{id_instructor}}\"]}, 400], [\"Onbekende instructeur geeft 400\", \"PUT\", \"/api/admin/courses/{{c_life}}\", {\"title\": \"QA Levenscyclus {{run_id}}\", \"description\": \"Levenscyclus\", \"price\": 30, \"capacityPolicy\": \"HARD_CAP\", \"minAge\": 10, \"locationId\": \"{{loc_id}}\", \"startDateTime\": \"{{start_iso}}\", \"endDateTime\": \"{{end_iso}}\", \"maxSubscribers\": 5, \"instructorIds\": [\"{{unknown_uuid}}\"]}, 400], [\"Onbekende cursus geeft 404\", \"PUT\", \"/api/admin/courses/{{unknown_uuid}}\", {\"title\": \"QA Levenscyclus {{run_id}}\", \"description\": \"Levenscyclus\", \"price\": 30, \"capacityPolicy\": \"HARD_CAP\", \"minAge\": 10, \"locationId\": \"{{loc_id}}\", \"startDateTime\": \"{{start_iso}}\", \"endDateTime\": \"{{end_iso}}\", \"maxSubscribers\": 5, \"instructorIds\": [\"{{id_instructor}}\"]}, 404]];",
                   "const base = pm.environment.get('base_url');",
@@ -2950,6 +2954,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// @allure.link.issue=BUG-01 (bekende bug: zie bug-reports/api/)",
                   "const j = (() => { try { return pm.response.json(); } catch (e) { return null; } })();",
                   "const L = Array.isArray(j) ? j : ((j && Array.isArray(j.content)) ? j.content : []);",
                   "const cv = n => pm.collectionVariables.get(n);",
@@ -3160,6 +3165,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// @allure.link.issue=BUG-01 (bekende bug: zie bug-reports/api/)",
                   "const j = (() => { try { return pm.response.json(); } catch (e) { return null; } })();",
                   "const L = Array.isArray(j) ? j : ((j && Array.isArray(j.content)) ? j.content : []);",
                   "const cv = n => pm.collectionVariables.get(n);",
@@ -4620,6 +4626,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// @allure.link.issue=BUG-02 (bekende bug: zie bug-reports/api/)",
                   "const j = (() => { try { return pm.response.json(); } catch (e) { return null; } })();",
                   "const L = Array.isArray(j) ? j : ((j && Array.isArray(j.content)) ? j.content : []);",
                   "const cv = n => pm.collectionVariables.get(n);",
@@ -6275,6 +6282,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "// @allure.link.issue=PERF-01 (bekende bug: zie bug-reports/api/)",
                   "const j = (() => { try { return pm.response.json(); } catch (e) { return null; } })();",
                   "const L = Array.isArray(j) ? j : ((j && Array.isArray(j.content)) ? j.content : []);",
                   "const cv = n => pm.collectionVariables.get(n);",

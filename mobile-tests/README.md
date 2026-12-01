@@ -134,7 +134,9 @@ Resultaat in CI ([run 46485566288](https://github.com/RubeStifterPXL/AST_Test/ac
   scherm teruggezet naar 720x1600 @ 320 dpi). Het standaardprofiel is 320x640: daarop past amper één cursuskaart
   onder het filterpaneel. De volle 1080x2400 is met software-rendering te zwaar voor de runner.
 - Triggers: een pull request dat `mobile-tests/**` wijzigt, of manueel (`workflow_dispatch`, met keuze van
-  Cucumber-tags en server). De repo-variabele `MOBILE_TAGS` kan een PR-run beperken (bv. `@M10 or @M27`).
+  suite (`full` of `smoke`), eigen Cucumber-tags en server). Een PR draait de smoke-suite (`@smoke`, 6 scenario's);
+  manueel en via *Full test suite* (`full-suite.yml`) draait standaard alles behalve `@wip`.
+- Allure: scenario's met `@issue=MOB-BUG-..` linken in het rapport naar hun bugrapport (artifact `allure-report-mobile-<nr>`).
 - Het AVD wordt na de eerste run in de cache bewaard, ook als de tests falen.
 - Systeemdialogen ("Pixel Launcher isn't responding") worden voor elk scenario gesloten met "Close app".
   Op een trage runner liggen ze anders over de app. Is de UI-boom onbereikbaar, dan gaan we eerst naar HOME.
