@@ -73,6 +73,15 @@ public final class Config {
         return Boolean.parseBoolean(get("TRACE_ALWAYS", "false"));
     }
 
+    /**
+     * Playwright-traces opnemen (standaard aan). In CI staat dit uit: een trace bevat de ingetypte
+     * waarden (ook het wachtwoord op het Keycloak-formulier) en de Bearer-tokens van de API-calls,
+     * en artifacts worden niet gemaskeerd zoals logs. Bij falen blijven screenshots bewaard.
+     */
+    public static boolean traces() {
+        return Boolean.parseBoolean(get("TRACES", "true"));
+    }
+
     public static Path artifactsDir() {
         return Path.of(get("ARTIFACTS_DIR", "target/artifacts"));
     }

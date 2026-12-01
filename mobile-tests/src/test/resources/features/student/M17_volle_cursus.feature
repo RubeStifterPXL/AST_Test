@@ -49,6 +49,7 @@ Functionaliteit: M17 - Inschrijven voor een volle cursus
     En ik My courses herlaad
     Dan staat "de betaalde wachtlijstcursus" onder My courses met status "Payment pending"
 
+  @issue=MOB-BUG-03
   Scenario: De langst wachtende krijgt de vrijgekomen plaats, niet de laatst gekomene
     Gegeven er is een gepubliceerde cursus "de wachtlijstcursus" met:
       | beleid   | WAITLIST |

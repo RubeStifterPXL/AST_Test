@@ -6,6 +6,7 @@ import be.pxl.qacademy.fixtures.BaseUiTest;
 import be.pxl.qacademy.pages.MySubscriptionsPage;
 import be.pxl.qacademy.support.Author;
 import be.pxl.qacademy.support.Authors;
+import io.qameta.allure.Issue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,7 @@ class CancelSubscriptionTest extends BaseUiTest {
     }
 
     @Test
+    @Issue("WEB-BUG-04")
     @DisplayName("Een onbetaalde inschrijving kan ook geannuleerd worden")
     void cancelPendingPayment() {
         TestCourse course = aCourse().titled("Cancel pending").price("20").create();
@@ -70,6 +72,7 @@ class CancelSubscriptionTest extends BaseUiTest {
     }
 
     @Test
+    @Issue("WEB-BUG-03")
     @DisplayName("WAITLIST: een vrijgekomen plaats gaat naar de oudste wachtende (gratis -> CONFIRMED)")
     void freedSeatGoesToOldestWaitlistedStudent() throws InterruptedException {
         TestCourse course = aCourse().titled("Promote").free().waitlist().maxSubscribers(1).create();

@@ -6,6 +6,7 @@ import be.pxl.qacademy.fixtures.BaseUiTest;
 import be.pxl.qacademy.pages.CourseSubscribersPage;
 import be.pxl.qacademy.support.Author;
 import be.pxl.qacademy.support.Authors;
+import io.qameta.allure.Issue;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -44,6 +45,7 @@ class InstructorEnrollmentsTest extends BaseUiTest {
     }
 
     @Test
+    @Issue("WEB-BUG-02")
     @DisplayName("Instructor ziet geen e-mailadressen (geen kolom Email, geen adres in de tabel)")
     void instructorDoesNotSeeEmailAddresses() {
         TestCourse course = aCourse().titled("No emails").free().create();

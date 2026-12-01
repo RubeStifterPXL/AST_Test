@@ -9,7 +9,7 @@ Postman-collectie, testplan en CI-pipeline voor de REST API van QAcademy (team 2
 
 ```
 api-tests/
-├── package.json, package-lock.json          Newman 6.2.3 + htmlextra (npm ci / npm test)
+├── package.json, package-lock.json          Newman 6.2.3 + htmlextra + allure (npm ci / npm test)
 ├── postman/qacademy-team2.postman_collection.json
 ├── postman/qacademy-team2.postman_environment.json   bevat GEEN wachtwoord (zie hieronder)
 ├── testplan/Testplan_QAcademy_Team2.xlsx    Overzicht, Testplan, Stappen, Dekking, Testdata, Bugs, Prestatie
@@ -55,7 +55,8 @@ Het wachtwoord van de testgebruikers staat **niet** in de repository. Het enviro
 ```bash
 cd api-tests
 npm ci
-QA_PASSWORD='...' npm test          # rapport in api-tests/reports/report.html
+QA_PASSWORD='...' npm test              # volledige suite, rapport in api-tests/reports/report.html
+SUITE=smoke QA_PASSWORD='...' npm test  # smoke: 00 Setup, TC03, TC04, TC09, TC10, 99 Opruimen
 ```
 
 Windows PowerShell: `$env:QA_PASSWORD='...'; npm test`
@@ -64,9 +65,10 @@ Windows PowerShell: `$env:QA_PASSWORD='...'; npm test`
 
 Workflow **API tests (Postman / Newman)** (`.github/workflows/api-tests.yml`):
 
-- start bij een push of pull request die iets in `api-tests/` (of de workflow zelf) wijzigt, en manueel via *Run workflow* (keuze van de server, standaard team 2);
-- deelt een concurrency-groep met de web-tests, zodat de twee suites nooit tegelijk tegen dezelfde omgeving draaien (C1 wist alle inschrijvingen van het team);
-- publiceert altijd het artifact `newman-report-<nr>` (HTML, JUnit, JSON) en een samenvatting in de job.
+- draait de **smoke-suite** bij een push of pull request die iets in `api-tests/` (of de workflow zelf) wijzigt, en standaard de **volledige** suite manueel via *Run workflow* (keuze suite en server) of via *Full test suite*;
+- gebruikt hetzelfde commando als lokaal (`npm test`, `run-newman.js`);
+- deelt een concurrency-groep met de web- en mobiele tests, zodat de suites nooit tegelijk tegen dezelfde omgeving draaien (C1 wist alle inschrijvingen van het team);
+- publiceert altijd `newman-report-<nr>` (HTML, JUnit, JSON), `allure-report-api-<nr>` en een samenvatting in de job. Wachtwoord en tokens worden vóór het publiceren uit de rapporten gehaald; de requests met een gekende bug linken in Allure naar hun bugrapport (`// @allure.link.issue=BUG-01` bovenaan het testscript).
 
 Verwacht na een run (8 tot 14 van de 446 tests rood, allemaal door SUT-bugs): BUG-01 (TC01.01, TC01.02, TC08.10, TC08.15), BUG-02 (TC13.05), BUG-03 (TC08.03), BUG-04 (TC05.02, enkel de extra call met `roomCapacity 0`) en PERF-01 (TC17.01). 8 fails zijn vast, PERF-01 geeft er 0 tot 6 afhankelijk van de checkout-tijden. Laatste controle: [run 46516618664](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46516618664), 13 rood (8 vast + 5 van PERF-01). Andere rode tests zijn meestal een aanname of testfout: kijk eerst daar.
 

@@ -1,5 +1,9 @@
 name: Web tests (Playwright)
 
+# Triggers (gemotiveerd):
+# - push op main en PR die web-tests/** wijzigt: SMOKE-suite (@Tag("smoke"), 1 job in Chromium).
+# - workflow_dispatch: manueel, standaard de VOLLEDIGE suite (3 shards per browser; keuze browser, suite, server).
+# - workflow_call: aangeroepen door full-suite.yml (API -> web -> mobiel in één run).
 on:
   # push enkel op main; feature-branches lopen via de pull request (geen dubbele runs)
   push:
@@ -14,6 +18,12 @@ on:
       - ".github/workflows/web-tests.yml"
   workflow_dispatch:
     inputs:
+      suite:
+        description: "Welke suite?"
+        required: true
+        default: "full"
+        type: choice
+        options: [full, smoke]
       browsers:
         description: "Browser(s)"
         required: true
@@ -28,6 +38,17 @@ on:
         options:
           - "https://qacademyb.duckdns.org"
           - "https://qacademya.duckdns.org"
+  workflow_call:
+    inputs:
+      suite:
+        type: string
+        default: "full"
+      browsers:
+        type: string
+        default: "chromium"
+      base_url:
+        type: string
+        default: ""
 
 # Nooit tegelijk met de API-tests of een andere web-run tegen dezelfde omgeving.
 concurrency:
@@ -39,13 +60,21 @@ permissions:
 
 jobs:
   plan:
-    name: Plan browser matrix
+    name: Plan browser matrix (${{ inputs.suite || 'smoke' }})
     runs-on: ubuntu-24.04
     outputs:
       browsers: ${{ steps.pick.outputs.browsers }}
+      shards: ${{ steps.pick.outputs.shards }}
     steps:
       - id: pick
         run: |
+          # Shards op basis van JUnit-tags: elke shard is een aparte JVM met een eigen run-id,
+          # eigen cursussen en eigen sessies, dus ze storen elkaar niet.
+          if [ "${{ inputs.suite || 'smoke' }}" = "smoke" ]; then
+            echo 'shards=[{"name":"smoke","groups":"smoke"}]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'shards=[{"name":"catalog-auth-admin","groups":"catalog | auth | admin"},{"name":"student-certificates","groups":"student | certificates"},{"name":"instructor-e2e","groups":"instructor | e2e"}]' >> "$GITHUB_OUTPUT"
+          fi
           choice="${{ inputs.browsers }}"
           if [ "$choice" = "all" ]; then
             echo 'browsers=["chromium","firefox","webkit"]' >> "$GITHUB_OUTPUT"
@@ -64,12 +93,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: ${{ fromJSON(needs.plan.outputs.browsers) }}
-        # Shards op basis van JUnit-tags: elke shard is een aparte JVM met een eigen run-id,
-        # eigen cursussen en eigen sessies, dus ze storen elkaar niet.
-        shard:
-          - { name: "catalog-auth-admin", groups: "catalog | auth | admin" }
-          - { name: "student-certificates", groups: "student | certificates" }
-          - { name: "instructor-e2e", groups: "instructor | e2e" }
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     defaults:
       run:
         working-directory: web-tests
@@ -79,6 +103,9 @@ jobs:
       QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
       BROWSER: ${{ matrix.browser }}
       HEADLESS: "true"
+      # Geen Playwright-traces in CI: ze bevatten ingetypte wachtwoorden en Bearer-tokens (artifacts worden
+      # niet gemaskeerd). Screenshots van gefaalde tests staan in de artifacts en in het Allure-rapport.
+      TRACES: "false"
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
@@ -122,6 +149,20 @@ jobs:
         if: always()
         run: python3 ci/summary.py target/surefire-reports "${{ matrix.browser }} / ${{ matrix.shard.name }}" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Link failures to bug reports (Allure)
+        if: always()
+        working-directory: .
+        run: |
+          python3 .github/scripts/allure_bugs.py process --layer Web \
+            --bugs-url "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/bug-reports" \
+            web-tests/target/allure-results || true
+
+      # Artifacts worden niet gemaskeerd zoals logs: wachtwoord en tokens eruit vóór het publiceren
+      - name: Remove secrets from reports
+        if: always()
+        working-directory: .
+        run: python3 .github/scripts/redact_secrets.py web-tests/target/reports web-tests/target/site web-tests/target/surefire-reports web-tests/target/artifacts web-tests/target/allure-results
+
       - name: Publish HTML and JUnit report
         if: always()
         uses: actions/upload-artifact@v6
@@ -135,11 +176,55 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Publish traces and screenshots
+      - name: Publish screenshots of failed tests
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: web-traces-${{ matrix.browser }}-${{ matrix.shard.name }}-${{ github.run_number }}
+          name: web-screenshots-${{ matrix.browser }}-${{ matrix.shard.name }}-${{ github.run_number }}
           path: web-tests/target/artifacts/
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Publish Allure results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: allure-results-web-${{ matrix.browser }}-${{ matrix.shard.name }}-${{ github.run_number }}
+          path: web-tests/target/allure-results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # Eén Allure-rapport over alle browsers en shards van deze run
+  report:
+    name: Allure report (web)
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Download Allure results of all shards
+        uses: actions/download-artifact@v6
+        with:
+          pattern: allure-results-web-*-${{ github.run_number }}
+          path: allure-web
+          merge-multiple: true
+
+      - name: Build Allure report
+        run: |
+          mkdir -p allure-web
+          python3 .github/scripts/allure_bugs.py finalize \
+            --env "Laag=Web (Playwright for Java)" --env "Suite=${{ inputs.suite || 'smoke' }}" \
+            --env "Browsers=${{ inputs.browsers || 'chromium' }}" \
+            --env "Server=${{ inputs.base_url || vars.QA_BASE_URL || 'https://qacademyb.duckdns.org' }}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --run-name "${{ github.workflow }} #${{ github.run_number }}" --report-name "QAcademy web tests" allure-web
+          npx --yes allure-commandline@2.46.1 generate --single-file --clean -o allure-report-web allure-web
+
+      - name: Publish Allure report
+        uses: actions/upload-artifact@v6
+        with:
+          name: allure-report-web-${{ github.run_number }}
+          path: allure-report-web/
+          retention-days: 30

@@ -1,9 +1,10 @@
 name: Mobile tests (Appium)
 
 # Triggers (gemotiveerd):
-# - workflow_dispatch: manueel, met keuze van server en Cucumber-tags (bv. "@M13" of "@smoke").
-# - pull_request op mobile-tests/**: elke wijziging aan de mobiele suite wordt getest vóór de merge.
-# Geen push- of nachtelijke trigger: een emulatorrun kost ±20-30 min Actions-tijd en de
+# - pull_request op mobile-tests/**: SMOKE-suite (@smoke, 6 scenario's) vóór de merge.
+# - workflow_dispatch: manueel, standaard de VOLLEDIGE suite (keuze suite, eigen Cucumber-tags en server).
+# - workflow_call: aangeroepen door full-suite.yml (API -> web -> mobiel in één run).
+# Geen push- of nachtelijke trigger: een emulatorrun kost ±15-30 min Actions-tijd en de
 # QAcademy-omgeving wordt gedeeld met de API- en web-pipelines.
 on:
   pull_request:
@@ -13,8 +14,14 @@ on:
       - ".github/workflows/mobile-tests.yml"
   workflow_dispatch:
     inputs:
+      suite:
+        description: "Welke suite? (genegeerd als je hieronder tags invult)"
+        required: true
+        default: "full"
+        type: choice
+        options: [full, smoke]
       tags:
-        description: "Cucumber-tags (leeg = alles behalve @wip)"
+        description: "Eigen Cucumber-tags, bv. \"@M13\" (leeg = volgens suite)"
         required: false
         default: ""
       base_url:
@@ -25,6 +32,14 @@ on:
         options:
           - "https://qacademyb.duckdns.org"
           - "https://qacademya.duckdns.org"
+  workflow_call:
+    inputs:
+      suite:
+        type: string
+        default: "full"
+      base_url:
+        type: string
+        default: ""
 
 # Nooit tegelijk met de API- of web-tests tegen dezelfde omgeving.
 concurrency:
@@ -36,7 +51,7 @@ permissions:
 
 jobs:
   appium:
-    name: Android emulator (API 34) / Appium
+    name: Android emulator (API 34) / Appium (${{ inputs.tags != '' && inputs.tags || inputs.suite || 'smoke' }})
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     defaults:
@@ -48,8 +63,10 @@ jobs:
       QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
       # Compacte page source van falende scenario's ook in het log (naast de artifacts)
       DUMP_UI: "true"
-      # Volgorde: manuele input > repo-variabele MOBILE_TAGS (bv. om een PR-run te beperken) > alles behalve @wip
-      TAGS: ${{ inputs.tags != '' && inputs.tags || vars.MOBILE_TAGS || 'not @wip' }}
+      # push/PR = smoke, manueel of via full-suite = de gekozen suite
+      SUITE: ${{ inputs.suite || 'smoke' }}
+      # Volgorde: eigen tags (manueel) > smoke (@smoke) > volledige suite (alles behalve @wip)
+      TAGS: ${{ inputs.tags != '' && inputs.tags || (inputs.suite || 'smoke') == 'smoke' && '@smoke' || 'not @wip' }}
       API_LEVEL: "34"
     steps:
       - name: Check out repository
@@ -157,6 +174,33 @@ jobs:
         if: always()
         run: python3 ci/summary.py target/reports/cucumber.json "Android API ${{ env.API_LEVEL }} emulator" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Link failures to bug reports (Allure)
+        if: always()
+        working-directory: .
+        run: |
+          python3 .github/scripts/allure_bugs.py process --layer Mobile \
+            --bugs-url "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/bug-reports" \
+            mobile-tests/target/allure-results || true
+
+      # Artifacts worden niet gemaskeerd zoals logs: wachtwoord en tokens eruit vóór het publiceren
+      - name: Remove secrets from reports
+        if: always()
+        working-directory: .
+        run: python3 .github/scripts/redact_secrets.py mobile-tests/target/reports mobile-tests/target/surefire-reports mobile-tests/target/artifacts mobile-tests/target/allure-results mobile-tests/target/appium.log
+
+      - name: Build Allure report
+        if: always()
+        working-directory: .
+        run: |
+          mkdir -p allure-mobile && cp -r mobile-tests/target/allure-results/. allure-mobile/ 2>/dev/null || true
+          python3 .github/scripts/allure_bugs.py finalize \
+            --env "Laag=Mobile (Appium + Cucumber)" --env "Suite=${SUITE}" --env "Tags=${TAGS}" \
+            --env "Toestel=Android ${API_LEVEL} emulator (Pixel 6, 720x1600)" --env "App=qacademy-team2.apk 1.0.0" \
+            --env "Server=${BASE_URL}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --run-name "${{ github.workflow }} #${{ github.run_number }}" --report-name "QAcademy mobile tests" allure-mobile
+          npx --yes allure-commandline@2.46.1 generate --single-file --clean -o allure-report-mobile allure-mobile
+
       - name: Publish HTML, JSON and JUnit report
         if: always()
         uses: actions/upload-artifact@v6
@@ -176,4 +220,22 @@ jobs:
           name: mobile-failures-${{ github.run_number }}
           path: mobile-tests/target/artifacts/
           if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Publish Allure report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: allure-report-mobile-${{ github.run_number }}
+          path: allure-report-mobile/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Publish Allure results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: allure-results-mobile-${{ github.run_number }}
+          path: mobile-tests/target/allure-results/
+          if-no-files-found: warn
           retention-days: 14

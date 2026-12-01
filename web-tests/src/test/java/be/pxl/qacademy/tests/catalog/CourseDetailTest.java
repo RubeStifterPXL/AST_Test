@@ -26,6 +26,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 class CourseDetailTest extends BaseUiTest {
 
     @Test
+    @Tag("smoke")
     @DisplayName("Vanuit de catalogus: titel, beschrijving, prijs, capaciteit, locatie en modules in volgorde")
     void detailShowsAllFieldsAndModulesInOrder() {
         TestCourse course = aCourse().titled("Detail").price("320").maxSubscribers(15).waitlist()

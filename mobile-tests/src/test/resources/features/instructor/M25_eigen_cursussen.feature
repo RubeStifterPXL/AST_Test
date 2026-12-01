@@ -3,6 +3,7 @@
 Functionaliteit: M25 - Enkel mijn eigen cursussen zien
   Als instructor wil ik op My courses enkel de cursussen zien waaraan ik ben toegewezen, met aantal.
 
+  @smoke
   Scenario: De lijst toont exact de toegewezen cursussen en het juiste aantal
     Gegeven er is een gepubliceerde cursus "cursus A" gegeven door "instructor 2"
     En er is een gepubliceerde cursus "cursus B" gegeven door "instructor 2"

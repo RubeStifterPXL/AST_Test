@@ -24,6 +24,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 class SubscribeTest extends BaseUiTest {
 
     @Test
+    @Tag("smoke")
     @DisplayName("Gratis cursus: inschrijving meteen CONFIRMED, zonder betaalknoppen")
     void freeCourseIsConfirmedImmediately() {
         TestCourse course = aCourse().titled("Free subscribe").free().create();

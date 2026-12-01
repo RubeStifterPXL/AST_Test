@@ -26,6 +26,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 class LoginLogoutTest extends BaseUiTest {
 
     @Test
+    @Tag("smoke")
     @DisplayName("Geldige credentials: gebruikersnaam zichtbaar in de navbar, uitloggen toont opnieuw 'Log in'")
     void validLoginAndLogout() {
         Page page = anonymousPage();

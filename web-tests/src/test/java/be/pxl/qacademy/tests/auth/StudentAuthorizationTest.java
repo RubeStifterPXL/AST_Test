@@ -28,6 +28,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 class StudentAuthorizationTest extends BaseUiTest {
 
     @Test
+    @Tag("smoke")
     @DisplayName("Navbar van een student: eigen links wel, Admin, Users en My courses niet")
     void studentNavigationHidesStaffLinks() {
         Page page = pageAs(TestUser.STUDENT_1);

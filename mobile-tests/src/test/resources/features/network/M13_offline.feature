@@ -7,6 +7,7 @@ Functionaliteit: M13 - Begrijpen dat ik offline ben (netwerktest)
   Achtergrond:
     Gegeven er is een gepubliceerde cursus "de offlinecursus" met 1 module
 
+  @smoke
   Scenario: Offline-balk verschijnt en verdwijnt weer na het herstellen van de verbinding
     Gegeven ik bekijk de catalogus als gast
     Als het toestel offline gaat
@@ -35,6 +36,7 @@ Functionaliteit: M13 - Begrijpen dat ik offline ben (netwerktest)
     En ik opnieuw op Log in tik
     Dan ben ik ingelogd als student
 
+  @issue=MOB-BUG-02
   Scenario: Zoeken zonder verbinding toont een melding in plaats van oude resultaten
     Gegeven ik bekijk de catalogus als gast
     Als het toestel offline gaat

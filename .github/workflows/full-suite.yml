@@ -1,0 +1,108 @@
+name: Full test suite (API, web, mobile)
+
+# De volledige TAS in één run: API -> web -> mobiel, na elkaar (ze delen de QAcademy-omgeving van het team),
+# en daarna één gecombineerd Allure-rapport met per rode test het bugrapport.
+#
+# Triggers (gemotiveerd):
+# - workflow_dispatch: manueel, vóór een release of een demo. Standaard de volledige suite (±45 min).
+# - pull_request op deze workflow of de rapportscripts: smoke-variant, om de orkestratie zelf te testen.
+# Geen push-trigger: de drie losse workflows draaien al een smoke-suite bij elke wijziging.
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Welke suite?"
+        required: true
+        default: "full"
+        type: choice
+        options: [full, smoke]
+      browsers:
+        description: "Browser(s) voor de webtests"
+        required: true
+        default: "chromium"
+        type: choice
+        options: [chromium, firefox, webkit, all]
+      base_url:
+        description: "Tegen welke server testen? (standaard: team 2)"
+        required: true
+        default: "https://qacademyb.duckdns.org"
+        type: choice
+        options:
+          - "https://qacademyb.duckdns.org"
+          - "https://qacademya.duckdns.org"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/full-suite.yml"
+      - ".github/scripts/**"
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API
+    uses: ./.github/workflows/api-tests.yml
+    with:
+      suite: ${{ inputs.suite || 'smoke' }}
+      base_url: ${{ inputs.base_url || '' }}
+    secrets: inherit
+
+  # Ook als de API-tests rood zijn (gekende bugs) gaan web en mobiel gewoon door
+  web:
+    name: Web
+    needs: api
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/web-tests.yml
+    with:
+      suite: ${{ inputs.suite || 'smoke' }}
+      browsers: ${{ inputs.browsers || 'chromium' }}
+      base_url: ${{ inputs.base_url || '' }}
+    secrets: inherit
+
+  mobile:
+    name: Mobile
+    needs: web
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/mobile-tests.yml
+    with:
+      suite: ${{ inputs.suite || 'smoke' }}
+      base_url: ${{ inputs.base_url || '' }}
+    secrets: inherit
+
+  report:
+    name: Combined Allure report
+    needs: [api, web, mobile]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Download Allure results (API, web, mobile)
+        uses: actions/download-artifact@v6
+        with:
+          pattern: allure-results-*-${{ github.run_number }}
+          path: allure-all
+          merge-multiple: true
+
+      - name: Build combined Allure report
+        run: |
+          mkdir -p allure-all
+          python3 .github/scripts/allure_bugs.py finalize \
+            --env "Suite=${{ inputs.suite || 'smoke' }}" \
+            --env "Server=${{ inputs.base_url || vars.QA_BASE_URL || 'https://qacademyb.duckdns.org' }}" \
+            --env "Web-browsers=${{ inputs.browsers || 'chromium' }}" \
+            --env "Mobiel=Android 14 emulator (API 34, Pixel 6), app 1.0.0" \
+            --env "Commit=${{ github.sha }}" \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --run-name "${{ github.workflow }} #${{ github.run_number }}" --report-name "QAcademy TAS (API, web, mobiel)" allure-all
+          npx --yes allure-commandline@2.46.1 generate --single-file --clean -o allure-report-full-suite allure-all
+          python3 .github/scripts/allure_bugs.py summary allure-all >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish combined Allure report
+        uses: actions/upload-artifact@v6
+        with:
+          name: allure-report-full-suite-${{ github.run_number }}
+          path: allure-report-full-suite/
+          retention-days: 90

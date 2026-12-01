@@ -28,6 +28,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 class MyCoursesTest extends BaseUiTest {
 
     @Test
+    @Tag("smoke")
     @DisplayName("Toegewezen cursus staat erin met titel en status, een niet-toegewezen cursus niet")
     void onlyAssignedCoursesAreListed() {
         TestCourse assigned = aCourse().titled("Assigned").create();
