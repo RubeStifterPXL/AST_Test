@@ -129,7 +129,7 @@ jobs:
       - name: Compile tests
         run: |
           # Maven Central geeft soms 429/timeouts op gedeelde runners: tot 3 pogingen met pauze
-          for i in 1 2 3; do sh ./mvnw -B -ntp test-compile surefire-report:help site:help && exit 0; echo "::warning::Maven-poging $i mislukt, opnieuw over $((i*30)) s"; sleep $((i*30)); done; exit 1
+          for i in 1 2 3; do sh ./mvnw -B -ntp test-compile surefire-report:help site:help && exit 0; echo "::warning::Maven-poging $i mislukt, opnieuw over $((i*90)) s"; sleep $((i*90)); done; exit 1
 
       - name: Cache Playwright browsers
         uses: actions/cache@v5
@@ -140,7 +140,7 @@ jobs:
       - name: Install ${{ matrix.browser }} and OS dependencies
         run: |
           # Maven Central geeft soms 429/timeouts op gedeelde runners: tot 3 pogingen met pauze
-          for i in 1 2 3; do sh ./mvnw -B -ntp exec:java@install-browsers -Dbrowser.install=${{ matrix.browser }} && exit 0; echo "::warning::Maven-poging $i mislukt, opnieuw over $((i*30)) s"; sleep $((i*30)); done; exit 1
+          for i in 1 2 3; do sh ./mvnw -B -ntp exec:java@install-browsers -Dbrowser.install=${{ matrix.browser }} && exit 0; echo "::warning::Maven-poging $i mislukt, opnieuw over $((i*90)) s"; sleep $((i*90)); done; exit 1
 
       - name: Run tests (${{ matrix.shard.groups }})
         run: sh ./mvnw -B -ntp surefire:test -Dretries=1 "-Dgroups=${{ matrix.shard.groups }}"
