@@ -95,6 +95,25 @@ jobs:
           cache: maven
           cache-dependency-path: mobile-tests/pom.xml
 
+      # Maven Central geeft GitHub-runners geregeld 429 (rate limit): gebruik Googles officiële mirror van Central
+      - name: Use Maven Central mirror
+        working-directory: .
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'XML'
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <name>Google Cloud Storage mirror of Maven Central</name>
+                <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+                <mirrorOf>central</mirrorOf>
+              </mirror>
+            </mirrors>
+          </settings>
+          XML
+          echo "MVNW_REPOURL=https://maven-central.storage-download.googleapis.com/maven2" >> "$GITHUB_ENV"
+
       - name: Set up Node.js (Appium)
         uses: actions/setup-node@v5
         with:
