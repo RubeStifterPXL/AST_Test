@@ -68,7 +68,7 @@ Workflow **API tests (Postman / Newman)** (`.github/workflows/api-tests.yml`):
 - deelt een concurrency-groep met de web-tests, zodat de twee suites nooit tegelijk tegen dezelfde omgeving draaien (C1 wist alle inschrijvingen van het team);
 - publiceert altijd het artifact `newman-report-<nr>` (HTML, JUnit, JSON) en een samenvatting in de job.
 
-Verwacht na een run (16 tot 22 van de 445 tests rood, allemaal door SUT-bugs): BUG-01 (TC01.01, TC01.02, TC08.10, TC08.15), BUG-02 (TC13.05), BUG-03 (TC08.03), BUG-04 (TC05.02 plus 5 gevolgfouten in TC05) en PERF-01 (TC17.01). Andere rode tests zijn meestal een aanname of testfout: kijk eerst daar.
+Verwacht na een run (8 tot 14 van de 446 tests rood, allemaal door SUT-bugs): BUG-01 (TC01.01, TC01.02, TC08.10, TC08.15), BUG-02 (TC13.05), BUG-03 (TC08.03), BUG-04 (TC05.02, enkel de extra call met `roomCapacity 0`) en PERF-01 (TC17.01). 8 fails zijn vast, PERF-01 geeft er 0 tot 6 afhankelijk van de checkout-tijden. Laatste controle: [run 46516618664](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46516618664), 13 rood (8 vast + 5 van PERF-01). Andere rode tests zijn meestal een aanname of testfout: kijk eerst daar.
 
 ## Onderhoudbaarheid
 
