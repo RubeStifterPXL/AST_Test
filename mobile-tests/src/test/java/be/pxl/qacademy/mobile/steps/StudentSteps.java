@@ -21,17 +21,13 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 
 import java.io.IOException;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Student: inschrijven, betalen, wachtlijst, My courses, Progress en certificaat. */
+/** Student: inschrijven, betalen, wachtlijst, My courses, Progress en certificaat. Pull-to-refresh en prijs/datum (M19) staan in MySubscriptionsSteps. */
 public class StudentSteps {
-
-    private static final DateTimeFormatter APP_DATE = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH);
 
     private final TestContext context;
     private final NavBar nav = new NavBar();
@@ -140,12 +136,6 @@ public class StudentSteps {
         openMyCourses();
     }
 
-    @Als("ik de lijst naar beneden sleep om te vernieuwen")
-    public void pullToRefresh() {
-        myCourses.pullToRefresh();
-        myCourses.waitUntilLoaded();
-    }
-
     @Dan("staat {string} onder My courses met status {string}")
     public void statusInMyCourses(String course, String status) {
         String slug = context.course(course).slug();
@@ -167,13 +157,6 @@ public class StudentSteps {
             return;
         }
         assertThat(myCourses.hasSubscription(context.course(course).slug())).isFalse();
-    }
-
-    @Dan("toont My courses bij {string} de prijs {string} en de startdatum")
-    public void priceAndDate(String course, String price) {
-        TestCourse c = context.course(course);
-        String start = APP_DATE.format(context.api().courseDates(c.id()).get("start").atOffset(DetailSteps.deviceOffset()));
-        assertThat(myCourses.priceAndDateOf(c.slug())).isEqualTo(price + "  -  " + start);
     }
 
     // ---------- Progress ----------

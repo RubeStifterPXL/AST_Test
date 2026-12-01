@@ -9,21 +9,15 @@ import be.pxl.qacademy.mobile.support.Waits;
 import io.cucumber.java.nl.Als;
 import io.cucumber.java.nl.Dan;
 
-import java.time.Instant;
 import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
-import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Cursusdetail (M5, M11, M13, M14). */
+/** Cursusdetail openen en gedeelde detailstappen (M5, M13, en gebruikt door M11, M15-M17, E2E). De M11-details staan in CourseDetailInfoSteps. */
 public class DetailSteps {
-
-    private static final DateTimeFormatter APP_DATE = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH);
 
     private final TestContext context;
     private final CatalogScreen catalog = new CatalogScreen();
@@ -52,11 +46,6 @@ public class DetailSteps {
     @Dan("zie ik het detail van {string}")
     public void seeDetailOf(String name) {
         Waits.textEquals(Waits.id("detail-title"), context.course(name).title());
-    }
-
-    @Dan("zie ik het detail van die cursus")
-    public void seeDetailOfThatCourse() {
-        seeDetailOf("die cursus");
     }
 
     @Dan("zie ik de titel en de {int} modules van {string}")
@@ -98,61 +87,10 @@ public class DetailSteps {
         }
     }
 
-    // ---------- M11 ----------
-
-    @Dan("toont het detail de titel van {string}")
-    public void showsTitle(String name) {
-        assertThat(detail.waitForCourse().courseTitle()).isEqualTo(context.course(name).title());
-    }
-
-    @Dan("toont het detail de prijs {string}")
-    public void showsPrice(String expected) {
-        assertThat(detail.price()).isEqualTo(expected);
-    }
-
-    /**
-     * De app toont datums in de tijdzone van het toestel. We vragen de offset op aan het toestel
-     * (niet aan de testmachine) en rekenen de verwachte tekst zelf uit.
-     */
-    @Dan("toont het detail de start- en einddatum van {string} in de tijdzone van het toestel")
-    public void showsDates(String name) {
-        Map<String, Instant> dates = context.api().courseDates(context.course(name).id());
-        ZoneOffset offset = deviceOffset();
-        String expected = APP_DATE.format(dates.get("start").atOffset(offset)) + " - "
-                + APP_DATE.format(dates.get("end").atOffset(offset));
-        assertThat(detail.dates()).isEqualTo(expected);
-    }
-
-    @Dan("toont het detail de locatie van {string}")
-    public void showsLocation(String name) {
-        assertThat(detail.location()).isEqualTo("Location: " + context.course(name).locationName());
-    }
-
-    @Dan("toont het detail de capaciteit {string}")
-    public void showsCapacity(String expected) {
-        assertThat(detail.capacity()).isEqualTo(expected);
-    }
-
     /** Exacte tekst op het detailscherm, bv. "Minimum age: 16" of "Your subscription: Confirmed". */
     @Dan("toont het detail {string}")
     public void showsText(String expected) {
         Waits.visible(Waits.text(expected));
-    }
-
-    @Dan("toont het detail geen minimumleeftijd")
-    public void noMinAge() {
-        assertThat(detail.minAgeShown()).isFalse();
-    }
-
-    @Dan("toont het detail de beschrijving {string}")
-    public void showsDescription(String expected) {
-        assertThat(detail.description()).isEqualTo(expected);
-    }
-
-    @Dan("toont het detail de modules {} in die volgorde")
-    public void showsModules(String quotedList) {
-        String[] expected = Arrays.stream(quotedList.split(",")).map(s -> s.trim().replaceAll("^\"|\"$", "")).toArray(String[]::new);
-        assertThat(detail.modules()).containsExactly(expected);
     }
 
     static ZoneOffset deviceOffset() {

@@ -55,6 +55,7 @@ src/test/java/be/pxl/qacademy/mobile/
 ├── factories/             CourseBuilder (Builder), RunAccounts (accounts per run), TestCourse, TestDataTracker, RunId
 ├── screens/               Page Objects: één klasse per scherm + NavBar (geen locators buiten deze map)
 ├── steps/                 Gherkin-stappen per domein (Login, Session, Catalog, Detail, Network, Student, Instructor)
+│                          en per story van Gijs (CatalogBrowse M8, CatalogSearch M9, CatalogFilter M10, CourseDetailInfo M11, MySubscriptions M19)
 └── support/               DriverManager (sessie + bekende begintoestand), Hooks, Waits, Gestures, Device, TestContext
 src/test/resources/features/   auth/, catalog/, network/, student/, instructor/, e2e/
 ```
