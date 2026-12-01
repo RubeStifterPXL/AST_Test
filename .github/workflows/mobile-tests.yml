@@ -107,7 +107,9 @@ jobs:
           appium --version
 
       - name: Compile tests
-        run: sh ./mvnw -B -ntp test-compile
+        run: |
+          # Maven Central geeft soms 429/timeouts op gedeelde runners: tot 3 pogingen met pauze
+          for i in 1 2 3; do sh ./mvnw -B -ntp test-compile && exit 0; echo "::warning::Maven-poging $i mislukt, opnieuw over $((i*30)) s"; sleep $((i*30)); done; exit 1
 
       # restore/save apart: de gewone cache-stap bewaart niets als de tests falen
       - name: Restore AVD snapshot
