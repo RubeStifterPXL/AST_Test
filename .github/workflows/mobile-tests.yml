@@ -87,6 +87,17 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # De emulator heeft ±7,4 GB vrij nodig voor zijn userdata-partitie. Een verse runner heeft soms maar
+      # ±6,8 GB vrij (FATAL "Not enough space to create userdata partition" bij de eerste AVD-snapshot).
+      # Ongebruikte SDK's van de runner-image verwijderen (geen Android SDK, Java of Node).
+      - name: Free disk space for the emulator
+        working-directory: .
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/share/swift \
+            /usr/local/share/powershell /opt/hostedtoolcache/CodeQL /opt/microsoft/msedge /opt/google/chrome
+          df -h /
+
       - name: Set up Java 21
         uses: actions/setup-java@v5
         with:
