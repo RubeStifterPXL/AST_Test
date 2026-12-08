@@ -33,6 +33,13 @@ public class DetailSteps {
         TestCourse course = context.course(name);
         if (!catalog.isListed(course.slug())) {
             catalog.searchFor(course.title());
+            // Wacht op het zoekresultaat i.p.v. meteen te scrollen. Komt de eerste (ongefilterde)
+            // lading van de catalogus pas na de zoekactie binnen, dan overschrijft die het resultaat
+            // (gezien in CI, M15): dan één keer opnieuw zoeken. Zoeken zelf wordt getest in M9.
+            if (!Waits.appears(CatalogScreen.card(course.slug()), java.time.Duration.ofSeconds(10))) {
+                System.out.println("[catalog] zoekresultaat niet getoond, opnieuw zoeken: " + course.title());
+                catalog.searchFor(course.title());
+            }
         }
         catalog.openCourse(course.slug());
         detail.waitUntilLoaded();
