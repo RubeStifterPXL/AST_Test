@@ -63,6 +63,8 @@ jobs:
       QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
       # Compacte page source van falende scenario's ook in het log (naast de artifacts)
       DUMP_UI: "true"
+      # TIJDELIJK (validatie herstelpad), wordt teruggedraaid vóór merge
+      UI_RECOVERY_SELFTEST: "true"
       # push/PR = smoke, manueel of via full-suite = de gekozen suite
       SUITE: ${{ inputs.suite || 'smoke' }}
       # Volgorde: eigen tags (manueel) > smoke (@smoke) > volledige suite (alles behalve @wip)
