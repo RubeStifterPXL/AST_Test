@@ -73,7 +73,7 @@ public class MyCoursesScreen extends BaseScreen {
 
     /** Wacht tot de status (eventueel na verversen) de verwachte waarde heeft. */
     public void waitForStatus(String slug, String expected) {
-        Waits.until("status van " + slug + " wordt '" + expected + "'", () -> {
+        Waits.expect("status van " + slug + " wordt '" + expected + "'", () -> {
             List<WebElement> found = Waits.all(status(slug));
             return !found.isEmpty() && expected.equals(found.get(0).getText());
         });
