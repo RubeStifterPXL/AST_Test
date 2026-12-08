@@ -76,9 +76,14 @@ public final class Device {
             if (buttons.isEmpty()) {
                 return;
             }
-            System.out.println("[device] systeemdialoog gesloten: " + driver.findElements(
-                    org.openqa.selenium.By.id("android:id/alertTitle")).stream().map(e -> e.getText()).toList());
-            buttons.get(0).click();
+            try {
+                System.out.println("[device] systeemdialoog gesloten: " + driver.findElements(
+                        org.openqa.selenium.By.id("android:id/alertTitle")).stream().map(e -> e.getText()).toList());
+                buttons.get(0).click();
+            } catch (org.openqa.selenium.StaleElementReferenceException e) {
+                // De dialoog verdween zelf tussen zoeken en klikken (de launcher reageert weer): opnieuw kijken
+                System.out.println("[device] systeemdialoog was al weg");
+            }
         }
     }
 
