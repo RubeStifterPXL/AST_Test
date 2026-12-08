@@ -64,20 +64,25 @@ public class LoginSteps {
 
     @Als("ik opnieuw op Log in tik")
     public void tapLogInAgain() {
-        // Na het aanzetten van wifi/data duurt het op de emulator enkele seconden voor er echt
+        // Na het aanzetten van wifi/data duurt het op de emulator soms tientallen seconden voor er echt
         // verbinding is (op het loginscherm is er geen offline-balk om op te wachten). Zolang de app
-        // nog "No connection" meldt, tikken we opnieuw, zoals een gebruiker zou doen (max. 30 s).
+        // "No connection" meldt, tikken we opnieuw, zoals een gebruiker zou doen. We stoppen pas als
+        // de app ingelogd is (menu zichtbaar), niet zodra er even geen foutmelding staat: dat was
+        // ook het geval terwijl een poging nog liep die daarna alsnog "No connection" gaf
+        // (team02 run 48083859807, M13). Max. 60 s.
         login.submit();
-        Waits.waiting(java.time.Duration.ofSeconds(30)).pollingEvery(java.time.Duration.ofSeconds(3))
-                .withMessage("Inloggen blijft 'No connection' melden nadat het toestel online is")
+        Waits.waiting(java.time.Duration.ofSeconds(60)).pollingEvery(java.time.Duration.ofSeconds(3))
+                .withMessage("Inloggen lukt niet binnen 60 s nadat het toestel online is (blijft 'No connection' melden?)")
                 .until(d -> {
+                    if (!d.findElements(Waits.id("nav-profile")).isEmpty()) {
+                        return true;
+                    }
                     var error = d.findElements(Waits.id("login-error"));
                     if (!error.isEmpty() && error.get(0).getText().startsWith("No connection")
                             && !d.findElements(Waits.id("login-submit")).isEmpty()) {
                         login.submit();
-                        return false;
                     }
-                    return true;
+                    return false;
                 });
     }
 
