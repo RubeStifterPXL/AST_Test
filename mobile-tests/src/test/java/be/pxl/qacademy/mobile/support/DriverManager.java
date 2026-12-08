@@ -20,6 +20,7 @@ import java.util.Map;
 public final class DriverManager {
 
     private static AndroidDriver driver;
+    private static boolean shutdownHookAdded;
 
     private DriverManager() {
     }
@@ -27,7 +28,10 @@ public final class DriverManager {
     public static synchronized AndroidDriver driver() {
         if (driver == null) {
             driver = create();
-            Runtime.getRuntime().addShutdownHook(new Thread(DriverManager::quit));
+            if (!shutdownHookAdded) {
+                Runtime.getRuntime().addShutdownHook(new Thread(DriverManager::quit));
+                shutdownHookAdded = true;
+            }
         }
         return driver;
     }
@@ -69,6 +73,16 @@ public final class DriverManager {
         d.terminateApp(Config.appPackage());
         d.executeScript("mobile: clearApp", Map.of("appId", Config.appPackage()));
         d.activateApp(Config.appPackage());
+    }
+
+    /**
+     * Nieuwe Appium-sessie: herstart ook de UiAutomator2-server op het toestel. Herstelt een
+     * emulator waarvan de UI-boom onbereikbaar is geworden ("Timed out ... waiting for the root
+     * AccessibilityNodeInfo"), zie {@link Hooks#knownStartState()}.
+     */
+    public static synchronized void restartSession() {
+        quit();
+        driver();
     }
 
     public static synchronized void quit() {
