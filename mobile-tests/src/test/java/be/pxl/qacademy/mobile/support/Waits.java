@@ -86,10 +86,27 @@ public final class Waits {
         return visible(locator).getText();
     }
 
-    /** Wacht tot een element exact deze tekst heeft (handig na een herlaadactie). */
+    /**
+     * Controle: wacht tot een element exact deze tekst heeft (handig na een herlaadactie).
+     * Lukt dat niet, dan is dat een gefaalde verwachting ({@link AssertionError}), zie {@link #expect}.
+     */
     public static void textEquals(By locator, String expected) {
-        waiting().withMessage(() -> "Tekst van " + locator + " werd niet '" + expected + "'")
-                .until(d -> expected.equals(d.findElement(locator).getText()));
+        expect("Tekst van " + locator + " werd niet '" + expected + "'",
+                () -> expected.equals(DriverManager.driver().findElement(locator).getText()));
+    }
+
+    /**
+     * Controle in een Dan-stap: wacht tot de voorwaarde waar is. Een time-out is hier geen
+     * omgevingsfout maar een gefaalde verwachting, dus {@link AssertionError} (Allure: "failed")
+     * in plaats van Seleniums TimeoutException ("broken"). Alleen zo koppelt
+     * .github/scripts/allure_bugs.py een rood scenario met @issue=MOB-BUG-xx aan zijn bugrapport.
+     */
+    public static void expect(String description, Supplier<Boolean> condition) {
+        try {
+            until(description, condition);
+        } catch (TimeoutException e) {
+            throw new AssertionError(e.getMessage().lines().findFirst().orElse(description), e);
+        }
     }
 
     public static <T> T until(String description, Supplier<T> condition) {
