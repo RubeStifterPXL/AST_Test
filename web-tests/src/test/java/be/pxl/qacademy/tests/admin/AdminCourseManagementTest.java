@@ -84,12 +84,16 @@ class AdminCourseManagementTest extends BaseUiTest {
     void editAndPublish() {
         TestCourse course = aCourse().titled("Edit publish").bare().create();
         LocalDateTime start = LocalDateTime.now().plusDays(40).truncatedTo(ChronoUnit.HOURS).withHour(9);
+        // Locatie van deze run VOOR het openen van de pagina aanmaken: de edit-pagina laadt de
+        // locatielijst één keer. Was dit de eerste test in de JVM die de run-locatie nodig had, dan
+        // ontstond die pas na het laden en vond location() de optie nooit (flaky in team02 run #3 en #4).
+        String locationName = CourseBuilder.runLocationName();
 
         Page page = pageAs(TestUser.ADMIN);
         AdminCourseEditPage edit = new AdminCourseEditPage(page).open(course.id());
         assertThat(edit.statusBadge()).hasText("DRAFT");
         edit.price("210")
-                .location(CourseBuilder.runLocationName())
+                .location(locationName)
                 .start(start)
                 .end(start.plusHours(3))
                 .maxSubscribers(8)
