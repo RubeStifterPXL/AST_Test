@@ -129,7 +129,7 @@ Een test faalt alleen door een bug in de toepassing. Elke rode test heeft een bu
 
 In de run op alle browsers ([run #11](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/44043160609), Chromium, Firefox en WebKit, 3 x 165 tests) falen in elke browser exact deze 5 tests en geen andere: de bugs zijn reproduceerbaar en niet browsergebonden.
 
-Laatste controle in deze repo: [run 46517319710](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46517319710) op `main` (30/11/2026, Chromium, 165 tests in 3 shards): exact dezelfde 5 tests rood, ook na de retry.
+Officiële runs (*Full test suite*, Chromium, 165 tests in 3 shards): [run #4](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/48083859807) en [run #5](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/48103607446): exact dezelfde 5 tests rood, ook na de retry.
 
 ### Flaky tests (onderzocht)
 

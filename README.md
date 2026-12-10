@@ -59,7 +59,14 @@ Smoke lokaal: `SUITE=smoke npm test` (API), `./mvnw test -Dgroups=smoke` (web), 
 
 | Run | Datum | Resultaat | Rapport |
 |---|---|---|---|
-| _nog te starten via Full test suite_ | | | |
+| [#4](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/48083859807) (officieel 1) | 08/12/2026, `main` | API 129 tests: 8 rood, allemaal gekende bugs (BUG-01..04, PERF-01). Web 165 tests: 5 rood (WEB-BUG-01..04). Mobiel 60 scenario's: 7 rood (MOB-BUG-01..03) + 1 onverwacht: M13 "Inloggen zonder verbinding", testtiming op een trage runner, zie hieronder | `allure-report-full-suite-4` |
+| [#5](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/48103607446) (officieel 2) | 08/12/2026, `main` | API 129 tests: 8 rood, allemaal gekende bugs. Web 165 tests: 5 rood, dezelfde 5 als in #4 (WEB-BUG-01..04); het gecombineerde rapport toont er 1 als onverwacht, zie hieronder. Mobiel 60 scenario's: 7 rood (MOB-BUG-01..03), alle gekoppeld; M13 is weer groen | `allure-report-full-suite-5` |
+
+Voorafgaande run: [#3](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/48070256982) (08/12/2026). Zelfde 20 gekende bugs, maar het gecombineerde rapport toonde de 7 mobiele als "Rood: onverwacht" zonder link naar het bugrapport. Oorzaak: de mobiele controles gooiden een `TimeoutException` (Allure: *broken*), en `allure_bugs.py` koppelt bewust enkel *failed* aan een bugrapport. Opgelost in PR #12 (controles in Dan-stappen falen nu als `AssertionError`). Daarom telt #3 niet als officiële run.
+
+**M13 in run #4:** na het terug online gaan bleef het menu langer dan 20 s weg. Waarschijnlijke oorzaak: de stap "ik opnieuw op Log in tik" stopte zodra er even geen "No connection"-melding stond, ook als die poging daarna alsnog mislukte. Op de tragere runner viel dat op. Geen app-bug: in run #3 en alle eerdere runs was dit scenario groen. Opgelost in PR #13 (opnieuw tikken tot het menu zichtbaar is, max. 60 s).
+
+**Web in run #5:** `CatalogBrowseTest.draftCourseIsNotListed` faalde zoals verwacht op WEB-BUG-01 (JUnit: "Locator expected to have count: 0"). De retry liep daarna vast in een time-out van 15 s, en Allure toont die laatste poging. Daarom staat de test in het gecombineerde rapport als "onverwacht" en niet als gekende bug. Het gaat om dezelfde bug als in run #4: zie de job summary van `catalog-auth-admin`.
 
 ## CI (GitHub Actions)
 

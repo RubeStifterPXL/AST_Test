@@ -50,7 +50,7 @@ Geldige grenswaarden (Age `0` en `120`, Max price `0`) werken correct (scenario 
 
 ## Bewijs
 - Lokale run 30/11/2026 (Pixel 9 emulator, Android 14): 5 van de 5 voorbeelden falen op dezelfde stap.
-- CI-runs (PR #6): [run 46472052576](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46472052576) en [run 46481435955](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46481435955), workflow *Mobile tests (Appium)*.
+- CI-runs (*Full test suite* op `main`): [run #4](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/48083859807) en [run #5](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/48103607446), workflow *Mobile tests (Appium)*.
 - Screenshot + page source: artifact `mobile-failures-<run>` → `Ongeldige_waarde_toont_de_foutmelding_van_de_server_en_de_app_crasht_niet_Age_121_.png` / `.xml`.
 
 ## Impact
