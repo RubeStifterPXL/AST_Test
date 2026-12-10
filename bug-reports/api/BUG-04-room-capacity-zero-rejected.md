@@ -53,7 +53,7 @@ Huidige collectie: `TC05.02 Locatie aanmaken (geldig) en grenswaarde roomCapacit
 ## Gevolgschade in de testsuite
 Tot 30/11/2026 maakte TC05.02 `loc2` aan met `roomCapacity 0`. Door deze bug bestond `loc2` niet, waardoor TC05.03, TC05.04, TC05.07, TC05.09 en TC05.10 meefaalden (URL `/locations/null`) en de rest van de locatie-CRUD niet echt getest werd.
 
-Sindsdien maakt TC05.02 `loc2` aan met `roomCapacity 1` en test het de grenswaarde 0 in een aparte call (`roomCapacity 0 (ondergrens) geeft 201`). Die call ruimt de locatie zelf op als de SUT ze toch aanmaakt. Deze bug geeft nu precies 1 rode assertie; TC05.03 t/m TC05.10 zijn groen ([run 46516618664](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46516618664)).
+Sindsdien maakt TC05.02 `loc2` aan met `roomCapacity 1` en test het de grenswaarde 0 in een aparte call (`roomCapacity 0 (ondergrens) geeft 201`). Die call ruimt de locatie zelf op als de SUT ze toch aanmaakt. Deze bug geeft nu precies 1 rode assertie; TC05.03 t/m TC05.10 zijn groen ([run #4](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/48083859807)).
 
 ## Niet getest
 Of `PUT /api/admin/locations/{id}` met `roomCapacity: 0` ook geweigerd wordt, is niet apart getest.

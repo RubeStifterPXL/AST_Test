@@ -126,8 +126,7 @@ Een scenario faalt alleen door een bug in de app of de backend. Elk rood scenari
 | M13 "Zoeken zonder verbinding toont een melding ..." | [MOB-BUG-02](../bug-reports/mobile/MOB-BUG-02-offline-search-shows-stale-results.md) |
 | M17 "De langst wachtende krijgt de vrijgekomen plaats ..." | [MOB-BUG-03](../bug-reports/mobile/MOB-BUG-03-waitlist-promotes-wrong-student.md) |
 
-Resultaat in CI ([run 46485566288](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46485566288)):
-60 scenario's, 53 groen, 7 rood. Die 7 zijn exact de scenario's hierboven.
+Resultaat in de officiële runs ([run #4](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/48083859807), [run #5](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/48103607446)): 60 scenario's, telkens deze 7 rood en gekoppeld aan hun bugrapport. In run #4 faalde daarnaast M13 "Inloggen zonder verbinding" op testtiming (zie de hoofd-README).
 
 ## Pipeline (`.github/workflows/mobile-tests.yml`)
 
@@ -141,6 +140,8 @@ Resultaat in CI ([run 46485566288](https://github.com/RubeStifterPXL/AST_Test/ac
 - Het AVD wordt na de eerste run in de cache bewaard, ook als de tests falen.
 - Systeemdialogen ("Pixel Launcher isn't responding") worden voor elk scenario gesloten met "Close app".
   Op een trage runner liggen ze anders over de app. Is de UI-boom onbereikbaar, dan gaan we eerst naar HOME.
+- Is het loginscherm na de app-reset niet binnen 30 s bereikbaar (emulator-UI hangt), dan start de hook een nieuwe
+  Appium-sessie en reset de app opnieuw, nog vóór de eerste stap. Echte bugs kunnen zo nooit groen worden.
 - Bij een falend scenario: screenshot en page source in het artifact `mobile-failures-<run>`, en een compacte
   page source (`DUMP_UI=true`) in het log van de job.
 

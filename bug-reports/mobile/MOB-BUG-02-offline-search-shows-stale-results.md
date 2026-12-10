@@ -38,7 +38,7 @@ Ter vergelijking: een cursusdetail openen zonder verbinding toont wél de meldin
 
 ## Bewijs
 - Lokale run 30/11/2026 (Pixel 9 emulator, Android 14).
-- CI-runs (PR #6): [run 46472052576](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46472052576) en [run 46481435955](https://github.com/RubeStifterPXL/AST_Test/actions/runs/46481435955), workflow *Mobile tests (Appium)*.
+- CI-runs (*Full test suite* op `main`): [run #4](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/48083859807) en [run #5](https://github.com/GijsColsonPXL/automated-software-testing-team02/actions/runs/48103607446), workflow *Mobile tests (Appium)*.
 - Screenshot + page source: artifact `mobile-failures-<run>` → `Zoeken_zonder_verbinding_toont_een_melding_in_plaats_van_oude_resultaten.png` / `.xml`.
 
 ## Impact
